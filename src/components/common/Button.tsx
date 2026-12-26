@@ -10,7 +10,8 @@ import {
 
 import { COLORS } from '@/constants/colors';
 
-type ButtonTone = 'primary' | 'secondary';
+/** muted: 흰 배경 + 흐린 글자 (예: 연결 해제) */
+type ButtonTone = 'primary' | 'secondary' | 'muted';
 
 type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string;
@@ -21,10 +22,16 @@ type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   style?: StyleProp<ViewStyle>;
 };
 
-// 피그마 Bora/Button 계열 (기본 · 아이콘형 · 이전/다음 · 지도/제외)
+// 피그마 Bora/Button 계열 (기본 · 아이콘형 · 이전/다음 · 지도/제외 · 연결/연결 해제)
 export function Button({ label, tone = 'primary', icon, disabled, style, ...rest }: ButtonProps) {
   const isPrimary = tone === 'primary';
-  const color = isPrimary ? COLORS.surface.white : disabled ? COLORS.text.secondary : COLORS.text.primary;
+  const color = isPrimary
+    ? COLORS.surface.white
+    : tone === 'muted'
+      ? COLORS.text.muted
+      : disabled
+        ? COLORS.text.secondary
+        : COLORS.text.primary;
 
   return (
     <Pressable

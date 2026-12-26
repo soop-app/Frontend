@@ -1,5 +1,10 @@
 export { Button } from './Button';
 export { Chip } from './Chip';
+export { PinButton } from './PinButton';
+export { PlaceCard } from './PlaceCard';
 export { Select } from './Select';
 export { Selection } from './Selection';
+export { SmallButton } from './SmallButton';
+export { SocialButton } from './SocialButton';
+export { TextButton } from './TextButton';
 export { TextField } from './TextField';
