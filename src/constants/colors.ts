@@ -13,6 +13,7 @@ export const COLORS = {
     secondary: '#706978',
     muted: '#928C9E',
     disabled: '#C4BFD0',
+    subtle: '#8D8999', // 피그마 변수 legacy/gray-01 (나중에 하기)
   },
   surface: {
     canvas: '#FAF9FC',
@@ -37,6 +38,7 @@ export const COLORS = {
   },
   social: {
     kakao: '#FEE500',
+    label: '#292733', // 소셜 로그인 버튼 글자
   },
 } as const;
 
