@@ -101,7 +101,7 @@ const formatPrice = (price: number) => String(price).replace(/\B(?=(\d{3})+$)/g,
 
 const styles = StyleSheet.create({
   card: {
-    padding: SPACE[12],
+    padding: 11, // 테두리 1 + 11 = 피그마 여백 12
     borderRadius: 22,
     borderWidth: 1,
     borderColor: COLORS.border.default,
@@ -124,8 +124,9 @@ const styles = StyleSheet.create({
   price: { ...TYPOGRAPHY.b01.bold, color: COLORS.text.primary },
   priceUnit: { ...TYPOGRAPHY.cap03.regular, color: COLORS.text.muted },
   add: {
+    minWidth: 104,
     height: 38,
-    paddingHorizontal: 14,
+    paddingHorizontal: 13, // 테두리 1 + 13 = 피그마 여백 14
     borderRadius: 13,
     borderWidth: 1,
     borderColor: COLORS.brand.primary,
@@ -134,7 +135,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACE[8],
   },
-  added: { borderColor: COLORS.border.brandSoft, backgroundColor: COLORS.brand.soft },
+  added: { minWidth: 90, borderColor: COLORS.border.brandSoft, backgroundColor: COLORS.brand.soft },
   pressed: { opacity: 0.8 },
   addIcon: { width: 14, height: 14 },
   addLabel: { ...TYPOGRAPHY.cap01.medium, color: COLORS.surface.white },

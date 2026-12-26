@@ -22,7 +22,7 @@ type TextButtonProps = Omit<PressableProps, 'children' | 'style'> & {
 };
 
 const VARIANTS: Record<TextButtonVariant, { label: string; text: TextStyle; icon?: ImageProps['source'] }> = {
-  skip: { label: '나중에 하기', text: { ...TYPOGRAPHY.b05.regular, color: COLORS.text.muted } },
+  skip: { label: '나중에 하기', text: { ...TYPOGRAPHY.b05.regular, color: COLORS.text.subtle } },
   more: { label: '전체 보기 ›', text: { ...TYPOGRAPHY.cap01.regular, color: COLORS.text.muted } },
   recalculate: {
     label: '다시 계산',

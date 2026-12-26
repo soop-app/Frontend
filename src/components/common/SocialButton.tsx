@@ -62,5 +62,5 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.5 },
   logo: { width: 20, height: 20 },
-  label: { ...TYPOGRAPHY.b02.bold, color: COLORS.text.primary },
+  label: { ...TYPOGRAPHY.b02.bold, color: COLORS.social.label },
 });
