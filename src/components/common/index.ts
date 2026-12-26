@@ -1,3 +1,4 @@
+export { BottomNavigation, type BottomNavigationTab } from './BottomNavigation';
 export { Button } from './Button';
 export { Chip } from './Chip';
 export { PinButton } from './PinButton';
@@ -8,3 +9,5 @@ export { SmallButton } from './SmallButton';
 export { SocialButton } from './SocialButton';
 export { TextButton } from './TextButton';
 export { TextField } from './TextField';
+export { Progress } from './Progress';
+export { Toast } from './Toast';
