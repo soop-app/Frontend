@@ -10,7 +10,7 @@ import { ToggleSwitch } from '@/components/mypage/ToggleSwitch';
 import { COLORS } from '@/constants/colors';
 import { SPACE } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
-import { PROFILE } from '@/mocks/mypage';
+import { PROFILE, SAVED_COURSES, TASTE_ANSWERS } from '@/mocks/mypage';
 
 // 피그마 05-1. 마이페이지 · 기본
 export default function MyPageScreen() {
@@ -19,7 +19,7 @@ export default function MyPageScreen() {
   const [toastVisible, setToastVisible] = useState(false);
   const hideToast = useCallback(() => setToastVisible(false), []);
 
-  // TODO: 05-5 · 05-6 화면과 로그아웃을 만들면 각각 연결. 그전까지는 준비 중 알림
+  // TODO: 프로필 수정 · 지난 데이트 기록 화면과 로그아웃을 만들면 각각 연결. 그전까지는 준비 중 알림
   const showPreparing = () => setToastVisible(true);
 
   return (
@@ -62,14 +62,14 @@ export default function MyPageScreen() {
             <MenuRow
               icon={require('@/assets/icons/menu-heart.svg')}
               label="나의 취향 수정"
-              description={PROFILE.tastes.join(' · ')}
-              onPress={showPreparing}
+              description={TASTE_ANSWERS.activity.join(' · ')}
+              onPress={() => router.push('/mypage/taste')}
             />
             <MenuRow
               icon={require('@/assets/icons/menu-bookmark.svg')}
               label="저장한 데이트 코스"
-              description={`${PROFILE.savedCourseCount}개의 코스`}
-              onPress={showPreparing}
+              description={`${SAVED_COURSES.length}개의 코스`}
+              onPress={() => router.push('/mypage/saved-courses')}
             />
             <MenuRow
               icon={require('@/assets/icons/menu-clock.svg')}

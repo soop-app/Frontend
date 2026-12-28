@@ -9,6 +9,7 @@ import { COLORS } from '@/constants/colors';
 import { SPACE } from '@/constants/spacing';
 import { TASTE_QUESTIONS } from '@/constants/tasteQuestions';
 import { TYPOGRAPHY } from '@/constants/typography';
+import { toggleOption } from '@/utils/toggleOption';
 
 // 로그인 화면이 뒤에 남지 않게 비우고 홈으로
 const goHome = () => {
@@ -37,12 +38,7 @@ export default function TasteScreen() {
   }, [step]);
 
   const toggle = (option: string) => {
-    const next = !question.multiple
-      ? [option]
-      : selected.includes(option)
-        ? selected.filter((item) => item !== option)
-        : [...selected, option];
-    setAnswers({ ...answers, [question.id]: next });
+    setAnswers({ ...answers, [question.id]: toggleOption(selected, option, question.multiple) });
   };
 
   const goPrev = () => {
