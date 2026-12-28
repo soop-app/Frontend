@@ -5,6 +5,7 @@ export const COLORS = {
     strong: '#6B54CE',
     soft: '#F0EAFF',
     secondary: '#7B61C8',
+    accent: '#7B61E8', // 피그마 홈 저장한 코스 카드의 하트·화살표
     primaryAlpha50: '#8C78D580', // 피그마 Brand/Primary Opacity-50 (변수 purple/500-alpha-50)
   },
   text: {
@@ -44,6 +45,13 @@ export const COLORS = {
   social: {
     kakao: '#FEE500',
     label: '#292733', // 소셜 로그인 버튼 글자
+  },
+  // 피그마 00. 로그인 화면에서만 쓰는 색
+  login: {
+    title: '#1A1A2E',
+    description: '#666666',
+    feature: '#333333', // 맛집 고르기 · 여행지 보기 · 코스 짜기
+    terms: '#AAAAAA',
   },
 } as const;
 
