@@ -23,11 +23,15 @@ export function Select({
   style,
   ...rest
 }: SelectProps) {
+  const filled = !!value;
+
   return (
-    <Pressable accessibilityRole="button" style={[styles.base, style]} {...rest}>
-      {icon != null && <Image source={icon} tintColor={COLORS.text.muted} style={styles.icon} />}
-      <Text style={[styles.label, { color: value ? COLORS.text.primary : COLORS.text.muted }]} numberOfLines={1}>
-        {value ?? placeholder}
+    <Pressable accessibilityRole="button" style={[styles.base, filled && styles.filled, style]} {...rest}>
+      {icon != null && (
+        <Image source={icon} tintColor={filled ? COLORS.brand.secondary : COLORS.text.muted} style={styles.icon} />
+      )}
+      <Text style={[styles.label, { color: filled ? COLORS.text.primary : COLORS.text.muted }]} numberOfLines={1}>
+        {filled ? value : placeholder}
       </Text>
       <Image source={trailingIcon} tintColor={COLORS.text.muted} style={styles.icon} />
     </Pressable>
@@ -44,6 +48,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
+  filled: { backgroundColor: COLORS.surface.tinted },
   icon: { width: 14, height: 14 },
   // b04 13 · Medium
   label: { flex: 1, fontFamily: 'SUIT-Medium', fontSize: 13 },

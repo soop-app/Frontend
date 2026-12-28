@@ -8,7 +8,7 @@ type ChipProps = Omit<PressableProps, 'children' | 'style'> & {
   style?: StyleProp<ViewStyle>;
 };
 
-// 피그마 Bora/Chip (CATEGORY: Default · Selected)
+// 피그마 Bora/Chip (CATEGORY). 좌우 여백은 장소 탐색 화면(03-1) 기준
 export function Chip({ label, selected = false, style, ...rest }: ChipProps) {
   return (
     <Pressable
@@ -25,7 +25,7 @@ export function Chip({ label, selected = false, style, ...rest }: ChipProps) {
 const styles = StyleSheet.create({
   base: {
     height: 34,
-    paddingHorizontal: 16,
+    paddingHorizontal: 13, // 테두리 1 + 13 = 피그마 여백 14
     borderRadius: 17,
     borderWidth: 1,
     borderColor: 'transparent',
