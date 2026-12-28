@@ -49,7 +49,8 @@ export const COLORS = {
     toast: '#332F3B', // 피그마 변수 feedback/toast (완료 알림 배경)
   },
   mypage: {
-    section: '#AAA3B2', // 피그마 05-1 메뉴 묶음 이름 (커플 관리 · 나의 데이트 · 계정 및 설정)
+    section: '#AAA3B2', // 피그마 05-1 메뉴 묶음 이름, 05-2 카드 이름 (내 초대 코드 등)
+    heart: '#F18888', // 피그마 05-4 연결 표시 하트 배경
   },
   social: {
     kakao: '#FEE500',
