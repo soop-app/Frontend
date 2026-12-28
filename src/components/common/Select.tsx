@@ -41,7 +41,8 @@ export function Select({
 const styles = StyleSheet.create({
   base: {
     height: 40,
-    paddingHorizontal: 12,
+    paddingLeft: 12,
+    paddingRight: 10, // 홈 화면 시안 기준
     borderRadius: 12,
     backgroundColor: COLORS.surface.subtle,
     flexDirection: 'row',
