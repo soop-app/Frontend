@@ -17,6 +17,8 @@ type PlaceCardProps = {
   hours: string;
   /** 1인 가격 (원) */
   price: number;
+  /** 사진 위 "취향 추천" 배지 */
+  recommended?: boolean;
   /** true면 "담았어요", false면 "코스에 담기" */
   added?: boolean;
   /** 담기 버튼을 눌렀을 때. 담은 상태는 쓰는 화면에서 관리 */
@@ -35,6 +37,7 @@ export function PlaceCard({
   distance,
   hours,
   price,
+  recommended = false,
   added = false,
   onToggleAdd,
   onPress,
@@ -48,7 +51,15 @@ export function PlaceCard({
         onPress={onPress}
         style={styles.content}
       >
-        <Image source={image} contentFit="cover" style={styles.photo} />
+        <View>
+          <Image source={image} contentFit="cover" style={styles.photo} />
+          {recommended && (
+            <View style={styles.badge}>
+              <Image source={require('@/assets/icons/star.svg')} style={styles.badgeIcon} />
+              <Text style={styles.badgeLabel}>취향 추천</Text>
+            </View>
+          )}
+        </View>
         <View style={styles.info}>
           <View style={styles.texts}>
             <Text style={styles.category}>{category}</Text>
@@ -110,6 +121,20 @@ const styles = StyleSheet.create({
   },
   content: { gap: SPACE[16] },
   photo: { width: '100%', height: 180, borderRadius: 14, backgroundColor: COLORS.surface.subtle },
+  badge: {
+    position: 'absolute',
+    top: 11,
+    left: 11,
+    height: 30,
+    paddingHorizontal: 12.5,
+    borderRadius: 12,
+    backgroundColor: COLORS.brand.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  badgeIcon: { width: 12, height: 12 },
+  badgeLabel: { ...TYPOGRAPHY.cap02.bold, color: COLORS.surface.white },
   info: { gap: 14 },
   texts: { gap: SPACE[8] },
   category: { ...TYPOGRAPHY.cap01.medium, color: COLORS.brand.primary },
