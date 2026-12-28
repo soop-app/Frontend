@@ -44,12 +44,29 @@ export const COLORS = {
     error: '#FF4641',
     success: '#009B8B',
   },
+  // 피그마 01. 취향 조사 화면에서만 쓰는 색
+  onboarding: {
+    step: '#EF8D88', // 질문 번호 01 ~ 05
+    description: '#9893A2',
+    hint: '#AAA5B2', // 여러 개 선택할 수 있어요
+  },
   feedback: {
     toast: '#332F3B', // 피그마 변수 feedback/toast (완료 알림 배경)
+  },
+  mypage: {
+    section: '#AAA3B2', // 피그마 05-1 메뉴 묶음 이름, 05-2 카드 이름 (내 초대 코드 등)
+    heart: '#F18888', // 피그마 05-4 연결 표시 하트 배경
   },
   social: {
     kakao: '#FEE500',
     label: '#292733', // 소셜 로그인 버튼 글자
+  },
+  // 피그마 00. 로그인 화면에서만 쓰는 색
+  login: {
+    title: '#1A1A2E',
+    description: '#666666',
+    feature: '#333333', // 맛집 고르기 · 여행지 보기 · 코스 짜기
+    terms: '#AAAAAA',
   },
 } as const;
 
