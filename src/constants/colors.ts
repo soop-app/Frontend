@@ -38,6 +38,12 @@ export const COLORS = {
     error: '#FF4641',
     success: '#009B8B',
   },
+  // 피그마 01. 취향 조사 화면에서만 쓰는 색
+  onboarding: {
+    step: '#EF8D88', // 질문 번호 01 ~ 05
+    description: '#9893A2',
+    hint: '#AAA5B2', // 여러 개 선택할 수 있어요
+  },
   feedback: {
     toast: '#332F3B', // 피그마 변수 feedback/toast (완료 알림 배경)
   },
