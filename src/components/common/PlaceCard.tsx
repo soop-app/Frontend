@@ -97,7 +97,7 @@ export function PlaceCard({
 }
 
 // 15000 → 15,000 (기기 언어 설정과 상관없이 같은 모양)
-const formatPrice = (price: number) => String(price).replace(/\B(?=(\d{3})+$)/g, ',');
+export const formatPrice = (price: number) => String(price).replace(/\B(?=(\d{3})+$)/g, ',');
 
 const styles = StyleSheet.create({
   card: {

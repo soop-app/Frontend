@@ -19,7 +19,7 @@ const TABS = [
   { key: 'mypage', label: '마이페이지', icon: require('@/assets/icons/user.svg') },
 ] as const;
 
-// 피그마 Bora/BottomNavigation (홈 · 내 코스 · 마이페이지)
+// 피그마 Bora/BottomNavigation (홈 · 내 코스 · 마이페이지). 글자 색은 화면 시안 기준
 export function BottomNavigation({ active, onPressTab }: BottomNavigationProps) {
   const insets = useSafeAreaInsets();
 
@@ -72,6 +72,6 @@ const styles = StyleSheet.create({
   },
   tab: { width: 46, alignItems: 'center', gap: SPACE[8] },
   icon: { width: 22, height: 22 },
-  label: { ...TYPOGRAPHY.cap02.regular, lineHeight: 12, color: COLORS.text.secondary },
-  labelSelected: { ...TYPOGRAPHY.cap02.bold, color: COLORS.brand.strong },
+  label: { ...TYPOGRAPHY.cap02.regular, lineHeight: 12, color: COLORS.text.muted },
+  labelSelected: { ...TYPOGRAPHY.cap02.bold, color: COLORS.brand.primary },
 });

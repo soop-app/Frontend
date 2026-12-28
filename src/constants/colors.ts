@@ -13,6 +13,7 @@ export const COLORS = {
     secondary: '#706978',
     muted: '#928C9E',
     disabled: '#C4BFD0',
+    navigation: '#292733', // 피그마 이전 버튼 글자·아이콘
     subtle: '#8D8999', // 피그마 변수 legacy/gray-01 (나중에 하기)
   },
   surface: {
@@ -26,8 +27,12 @@ export const COLORS = {
     default: '#ECE9F1',
     subtle: '#EFECF4',
     selected: '#AD99EF', // 피그마 변수 border/selected (Secondary 버튼 Pressed)
+    dashed: '#DDD7E8', // 피그마 장소 더 담기 점선 테두리
     brandSoft: '#DCD2FB', // 피그마 purple/300 (Chip Selected 테두리)
     error: '#EF8D88', // 피그마 변수 accent/coral (TextField Error 테두리)
+  },
+  icon: {
+    inactive: '#DDD9E3', // 피그마 코스 장소: 더 올리거나 내릴 수 없는 화살표
   },
   status: {
     error: '#FF4641',
