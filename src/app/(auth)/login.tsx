@@ -10,8 +10,8 @@ import { COLORS } from '@/constants/colors';
 import { SPACE } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
 
-// TODO: 소셜 로그인 API 연결. 취향 조사 화면(01-1)을 만들면 첫 로그인은 그쪽으로 이동
-const login = () => router.replace('/');
+// TODO: 소셜 로그인 API 연결. 취향 조사를 이미 한 사람은 홈으로 이동
+const login = () => router.push('/taste');
 
 // 피그마 00. 로그인 · 소셜 계정 선택
 export default function LoginScreen() {

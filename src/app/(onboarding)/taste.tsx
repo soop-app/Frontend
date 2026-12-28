@@ -10,7 +10,11 @@ import { SPACE } from '@/constants/spacing';
 import { TASTE_QUESTIONS } from '@/constants/tasteQuestions';
 import { TYPOGRAPHY } from '@/constants/typography';
 
-const goHome = () => router.replace('/');
+// 로그인 화면이 뒤에 남지 않게 비우고 홈으로
+const goHome = () => {
+  if (router.canDismiss()) router.dismissAll();
+  router.replace('/');
+};
 
 // 피그마 01-1 ~ 01-5. 취향 조사
 export default function TasteScreen() {
