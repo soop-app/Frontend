@@ -10,7 +10,8 @@ import { PlaceDetailSheet } from '@/components/places/PlaceDetailSheet';
 import { COLORS } from '@/constants/colors';
 import { RADIUS } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
-import { ADDED_PLACE_IDS, PLACES } from '@/mocks/places';
+import { MAX_PLACES, useCourse } from '@/contexts/CourseContext';
+import { PLACES } from '@/mocks/places';
 import type { Place } from '@/types/place';
 import { toggleOption } from '@/utils/toggleOption';
 
@@ -56,11 +57,11 @@ export default function PlacesScreen() {
   const { region = '성수동', date, time, budget, filters: initialFilters } = useLocalSearchParams<PlacesParams>();
   const [filters, setFilters] = useState<string[]>(() => initialFilters?.split(',').filter(Boolean) ?? []);
   const [sort, setSort] = useState<Sort>('recommended');
-  // TODO: 내 코스 화면(04-1)과 담은 장소 공유. 그전까지는 화면을 나가면 초기화됨
-  const [addedIds, setAddedIds] = useState(ADDED_PLACE_IDS);
+  const { places: addedPlaces, togglePlace } = useCourse();
+  const addedIds = addedPlaces.map(({ id }) => id);
   const [detail, setDetail] = useState<Place | null>(null);
-  const [toastVisible, setToastVisible] = useState(false);
-  const hideToast = useCallback(() => setToastVisible(false), []);
+  const [toast, setToast] = useState<string | null>(null);
+  const hideToast = useCallback(() => setToast(null), []);
 
   // TODO: 장소 검색 API 연결
   const results = PLACES.filter((place) => place.region === region);
@@ -71,9 +72,14 @@ export default function PlacesScreen() {
   const conditions = [date, time, budget].filter(Boolean);
   const barBottom = Math.max(21, insets.bottom);
 
-  const toggleAdd = (id: string) => {
-    setToastVisible(!addedIds.includes(id));
-    setAddedIds(toggleOption(addedIds, id, true));
+  const toggleAdd = (place: Place) => {
+    const isAdded = addedIds.includes(place.id);
+    if (!isAdded && addedIds.length >= MAX_PLACES) {
+      setToast(`장소는 최대 ${MAX_PLACES}개까지 담을 수 있어요`);
+      return;
+    }
+    setToast(isAdded ? null : '내 코스에 장소를 담았어요');
+    togglePlace(place);
   };
 
   return (
@@ -159,16 +165,16 @@ export default function PlacesScreen() {
             price={item.price}
             recommended={item.recommended}
             added={addedIds.includes(item.id)}
-            onToggleAdd={() => toggleAdd(item.id)}
+            onToggleAdd={() => toggleAdd(item)}
             onPress={() => setDetail(item)}
             style={styles.card}
           />
         )}
       />
 
-      {toastVisible && (
+      {toast !== null && (
         <Toast
-          message="내 코스에 장소를 담았어요"
+          message={toast}
           onHide={hideToast}
           style={[styles.toast, { bottom: barBottom + 64 + 16 }]}
         />
@@ -185,7 +191,7 @@ export default function PlacesScreen() {
           key={detail.id}
           place={detail}
           added={addedIds.includes(detail.id)}
-          onToggleAdd={() => toggleAdd(detail.id)}
+          onToggleAdd={() => toggleAdd(detail)}
           onClose={() => setDetail(null)}
         />
       )}

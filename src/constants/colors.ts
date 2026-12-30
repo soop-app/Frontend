@@ -64,6 +64,16 @@ export const COLORS = {
     dim: '#282531', // 투명도 49%로 사용
     handle: '#DAD6E0',
   },
+  // 피그마 04. 내 코스 화면
+  course: {
+    track: '#E5DFF1', // 04-1 예산 막대의 바탕
+    accent: '#FFD0C6', // 04-2 배너의 완성!
+    stats: '#FFFFFF26', // 흰색 15%
+    statDivider: '#FFFFFF33', // 흰색 20%
+    statLabel: '#E9E2F8',
+    map: '#EEECE7',
+    line: '#DED9E7', // 일정의 세로 선
+  },
   mypage: {
     section: '#AAA3B2', // 피그마 05-1 메뉴 묶음 이름, 05-2 카드 이름 (내 초대 코드 등)
     heart: '#F18888', // 피그마 05-4 연결 표시 하트 배경

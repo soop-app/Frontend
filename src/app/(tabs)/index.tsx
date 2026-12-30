@@ -9,29 +9,22 @@ import { RecommendedPlaceCard } from '@/components/home/RecommendedPlaceCard';
 import { SearchCard, type SearchConditions, type SearchField } from '@/components/home/SearchCard';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
+import { useCourse } from '@/contexts/CourseContext';
 import { RECENT_COURSE, RECOMMENDED_PLACES, USER } from '@/mocks/home';
-
-// 780 → 13:00
-const formatTime = (minutes: number) =>
-  [Math.floor(minutes / 60), minutes % 60].map((n) => String(n).padStart(2, '0')).join(':');
-
-// TODO: 장소 검색 API를 연결하면 검색어 · 이동 수단도 함께 넘김
-const search = ({ region, date, start, end, budget, filters }: SearchConditions) =>
-  router.push({
-    pathname: '/places',
-    params: {
-      region,
-      date: `${date.getMonth() + 1}월 ${date.getDate()}일`,
-      time: `${formatTime(start)} - ${formatTime(end)}`,
-      budget,
-      filters: filters.join(','),
-    },
-  });
+import { toPlacesParams } from '@/utils/courseConditions';
 
 // 피그마 02. 홈 (02-1 ~ 02-8)
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const { setConditions } = useCourse();
   const [openField, setOpenField] = useState<SearchField | null>(null);
+
+  // TODO: 장소 검색 API를 연결하면 검색어 · 이동 수단도 함께 넘김
+  const search = ({ region, date, start, end, budget, transport, filters }: SearchConditions) => {
+    const conditions = { region, date: `${date.getMonth() + 1}월 ${date.getDate()}일`, start, end, budget, transport };
+    setConditions(conditions);
+    router.push({ pathname: '/places', params: { ...toPlacesParams(conditions), filters: filters.join(',') } });
+  };
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -80,7 +73,7 @@ export default function HomeScreen() {
           ))}
         </ScrollView>
 
-        {/* TODO: 완성된 코스 화면(04-2)을 만들면 onPress 연결 */}
+        {/* TODO: 코스 저장 API가 생기면 저장한 코스를 04-2 화면으로 열기 */}
         <RecentCourseCard {...RECENT_COURSE} style={styles.recentCourse} />
 
         {openField !== null && (

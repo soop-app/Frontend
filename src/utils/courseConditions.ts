@@ -1,0 +1,11 @@
+import type { CourseConditions } from '@/types/course';
+
+import { formatTime } from './formatTime';
+
+/** 데이트 조건 → 장소 탐색 화면(/places)에 넘기는 값 */
+export const toPlacesParams = ({ region, date, start, end, budget }: CourseConditions) => ({
+  region,
+  date,
+  time: `${formatTime(start)} - ${formatTime(end)}`,
+  budget,
+});

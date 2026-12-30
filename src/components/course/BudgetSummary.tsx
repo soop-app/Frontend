@@ -1,0 +1,57 @@
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+
+import { formatPrice } from '@/components/common/PlaceCard';
+import { COLORS } from '@/constants/colors';
+import { RADIUS } from '@/constants/spacing';
+import { TYPOGRAPHY } from '@/constants/typography';
+
+type BudgetSummaryProps = {
+  /** 담은 장소의 가격 합계 (원) */
+  total: number;
+  /** 설정한 예산 (원). 없으면 금액만 보임 */
+  budget?: number;
+  style?: StyleProp<ViewStyle>;
+};
+
+// 피그마 04-1 · 예산 요약 카드
+export function BudgetSummary({ total, budget, style }: BudgetSummaryProps) {
+  const left = budget === undefined ? 0 : budget - total;
+
+  return (
+    <View style={[styles.card, style]}>
+      <View style={styles.totalRow}>
+        <Text style={styles.label}>예상 총비용</Text>
+        <Text style={styles.total}>{formatPrice(total)}원</Text>
+      </View>
+      <Text style={styles.left}>
+        {budget === undefined
+          ? '설정 예산 제한 없음'
+          : `설정 예산 ${formatPrice(budget)}원 · ${formatPrice(Math.abs(left))}원 ${left < 0 ? '초과' : '여유'}`}
+      </Text>
+      <View style={styles.track}>
+        {!!budget && <View style={[styles.bar, { width: `${Math.min(total / budget, 1) * 100}%` }]} />}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    height: 96,
+    paddingTop: 17,
+    paddingHorizontal: 16,
+    borderRadius: RADIUS[16],
+    backgroundColor: COLORS.surface.tinted,
+  },
+  totalRow: {
+    marginRight: -9, // 피그마에서 금액은 카드 오른쪽 끝에서 7
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  label: { ...TYPOGRAPHY.cap02.regular, lineHeight: 12, color: COLORS.text.muted },
+  total: { ...TYPOGRAPHY.h09.bold, lineHeight: 26, color: COLORS.brand.strong },
+  left: { ...TYPOGRAPHY.cap03.regular, lineHeight: 11, marginTop: 13, color: COLORS.text.muted },
+  track: { height: 4, marginTop: 10, borderRadius: 2, overflow: 'hidden', backgroundColor: COLORS.course.track },
+  bar: { height: 4, borderRadius: 2, backgroundColor: COLORS.brand.primary },
+});

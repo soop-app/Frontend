@@ -1,5 +1,4 @@
 import { Image, type ImageProps } from 'expo-image';
-import * as Linking from 'expo-linking';
 import { useEffect, useState } from 'react';
 import {
   Animated,
@@ -19,6 +18,7 @@ import { formatPrice } from '@/components/common/PlaceCard';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
 import type { Place } from '@/types/place';
+import { openMap } from '@/utils/openMap';
 
 type PlaceDetailSheetProps = {
   place: Place;
@@ -26,12 +26,6 @@ type PlaceDetailSheetProps = {
   onToggleAdd: () => void;
   /** 내려가는 움직임이 끝난 뒤 호출. 여기서 시트를 없애면 됨 */
   onClose: () => void;
-};
-
-// 카카오맵에서 장소 이름으로 검색 (앱이 있으면 앱, 없으면 브라우저)
-const openMap = (place: Place) => {
-  const query = encodeURIComponent(`${place.region} ${place.name}`);
-  Linking.openURL(`https://map.kakao.com/link/search/${query}`).catch(() => {});
 };
 
 // 피그마 03-2. 장소 상세 · 바텀 시트
