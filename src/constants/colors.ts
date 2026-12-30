@@ -53,6 +53,17 @@ export const COLORS = {
   feedback: {
     toast: '#332F3B', // 피그마 변수 feedback/toast (완료 알림 배경)
   },
+  // 피그마 03-1 화면 아래 내 코스 요약
+  courseBar: {
+    background: '#40394C',
+    icon: '#EF8D88',
+    label: '#C7C1D1',
+  },
+  // 피그마 03-2 바텀 시트
+  sheet: {
+    dim: '#282531', // 투명도 49%로 사용
+    handle: '#DAD6E0',
+  },
   mypage: {
     section: '#AAA3B2', // 피그마 05-1 메뉴 묶음 이름, 05-2 카드 이름 (내 초대 코드 등)
     heart: '#F18888', // 피그마 05-4 연결 표시 하트 배경
