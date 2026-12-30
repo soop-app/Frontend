@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -5,10 +6,27 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TextButton } from '@/components/common';
 import { RecentCourseCard } from '@/components/home/RecentCourseCard';
 import { RecommendedPlaceCard } from '@/components/home/RecommendedPlaceCard';
-import { SearchCard, type SearchField } from '@/components/home/SearchCard';
+import { SearchCard, type SearchConditions, type SearchField } from '@/components/home/SearchCard';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { RECENT_COURSE, RECOMMENDED_PLACES, USER } from '@/mocks/home';
+
+// 780 → 13:00
+const formatTime = (minutes: number) =>
+  [Math.floor(minutes / 60), minutes % 60].map((n) => String(n).padStart(2, '0')).join(':');
+
+// TODO: 장소 검색 API를 연결하면 검색어 · 이동 수단도 함께 넘김
+const search = ({ region, date, start, end, budget, filters }: SearchConditions) =>
+  router.push({
+    pathname: '/places',
+    params: {
+      region,
+      date: `${date.getMonth() + 1}월 ${date.getDate()}일`,
+      time: `${formatTime(start)} - ${formatTime(end)}`,
+      budget,
+      filters: filters.join(','),
+    },
+  });
 
 // 피그마 02. 홈 (02-1 ~ 02-8)
 export default function HomeScreen() {
@@ -38,9 +56,7 @@ export default function HomeScreen() {
         <SearchCard
           open={openField}
           onOpenChange={setOpenField}
-          onSearch={() => {
-            // TODO: 장소 탐색 화면(03-1)을 만들면 조건을 넘겨서 이동
-          }}
+          onSearch={search}
           style={styles.searchCard}
         />
 
@@ -51,8 +67,7 @@ export default function HomeScreen() {
               {USER.name}님 취향에 딱 맞아요
             </Text>
           </View>
-          {/* TODO: 장소 탐색 화면(03-1)을 만들면 연결 */}
-          <TextButton variant="more" style={styles.more} />
+          <TextButton variant="more" onPress={() => router.push('/places')} style={styles.more} />
         </View>
         <ScrollView
           horizontal

@@ -1,0 +1,215 @@
+import { Image, type ImageProps } from 'expo-image';
+import * as Linking from 'expo-linking';
+import { useEffect, useState } from 'react';
+import {
+  Animated,
+  Modal,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Button } from '@/components/common';
+import { formatPrice } from '@/components/common/PlaceCard';
+import { COLORS } from '@/constants/colors';
+import { TYPOGRAPHY } from '@/constants/typography';
+import type { Place } from '@/types/place';
+
+type PlaceDetailSheetProps = {
+  place: Place;
+  added: boolean;
+  onToggleAdd: () => void;
+  /** 내려가는 움직임이 끝난 뒤 호출. 여기서 시트를 없애면 됨 */
+  onClose: () => void;
+};
+
+// 카카오맵에서 장소 이름으로 검색 (앱이 있으면 앱, 없으면 브라우저)
+const openMap = (place: Place) => {
+  const query = encodeURIComponent(`${place.region} ${place.name}`);
+  Linking.openURL(`https://map.kakao.com/link/search/${query}`).catch(() => {});
+};
+
+// 피그마 03-2. 장소 상세 · 바텀 시트
+export function PlaceDetailSheet({ place, added, onToggleAdd, onClose }: PlaceDetailSheetProps) {
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const [offsetY] = useState(() => new Animated.Value(height));
+
+  useEffect(() => {
+    Animated.timing(offsetY, { toValue: 0, duration: 280, useNativeDriver: true }).start();
+  }, [offsetY]);
+
+  const close = () => {
+    Animated.timing(offsetY, { toValue: height, duration: 220, useNativeDriver: true }).start(onClose);
+  };
+
+  // 손잡이와 사진을 아래로 끌면 닫힘
+  const dragToClose = PanResponder.create({
+    onMoveShouldSetPanResponder: (_, { dx, dy }) => dy > 6 && dy > Math.abs(dx),
+    onPanResponderMove: (_, { dy }) => offsetY.setValue(Math.max(0, dy)),
+    onPanResponderRelease: (_, { dy, vy }) => {
+      if (dy > 120 || vy > 0.8) close();
+      else Animated.timing(offsetY, { toValue: 0, duration: 180, useNativeDriver: true }).start();
+    },
+    onPanResponderTerminate: () => {
+      Animated.timing(offsetY, { toValue: 0, duration: 180, useNativeDriver: true }).start();
+    },
+  });
+
+  const dimOpacity = offsetY.interpolate({ inputRange: [0, height], outputRange: [0.49, 0], extrapolate: 'clamp' });
+
+  return (
+    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={close}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.dim, { opacity: dimOpacity }]} />
+      <Pressable accessibilityLabel="장소 상세 닫기" onPress={close} style={styles.outside} />
+      <Animated.View
+        accessibilityViewIsModal
+        style={[styles.sheet, { maxHeight: height - insets.top - 24, transform: [{ translateY: offsetY }] }]}
+      >
+        <View {...dragToClose.panHandlers}>
+          <View style={styles.handleArea}>
+            <View style={styles.handle} />
+          </View>
+          <Image source={place.image} contentFit="cover" accessibilityLabel={`${place.name} 사진`} style={styles.photo} />
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="닫기"
+          hitSlop={6}
+          onPress={close}
+          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+        >
+          <Image source={require('@/assets/icons/close.svg')} style={styles.closeIcon} />
+        </Pressable>
+
+        <ScrollView
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+          style={styles.scroll}
+          contentContainerStyle={[styles.content, { paddingBottom: Math.max(29, insets.bottom) }]}
+        >
+          <Text style={styles.category}>{place.category}</Text>
+          <Text accessibilityRole="header" style={styles.name}>
+            {place.name}
+          </Text>
+          <Text style={styles.description}>{place.description}</Text>
+
+          <View style={styles.rows}>
+            <InfoRow
+              icon={require('@/assets/icons/info-pin.svg')}
+              label={`${place.station} 도보 ${place.walkMinutes}분`}
+              value={place.address}
+            />
+            <InfoRow icon={require('@/assets/icons/info-clock.svg')} label="영업시간" value={place.hours} />
+            <InfoRow
+              icon={require('@/assets/icons/info-heart.svg')}
+              label="1인 예상 비용"
+              value={`${formatPrice(place.price)}원`}
+            />
+          </View>
+
+          <View style={styles.buttons}>
+            <View style={styles.mapButton}>
+              <Button
+                tone="secondary"
+                labelWeight="medium"
+                icon={require('@/assets/icons/map.svg')}
+                label="지도 보기"
+                onPress={() => openMap(place)}
+                style={styles.button}
+              />
+            </View>
+            <View style={styles.courseButton}>
+              <Button
+                tone={added ? 'secondary' : 'primary'}
+                labelWeight="medium"
+                icon={added ? require('@/assets/icons/close.svg') : require('@/assets/icons/plus-circle.svg')}
+                label={added ? '코스에서 빼기' : '코스에 담기'}
+                onPress={onToggleAdd}
+                style={styles.button}
+              />
+            </View>
+          </View>
+        </ScrollView>
+      </Animated.View>
+    </Modal>
+  );
+}
+
+type InfoRowProps = { icon: ImageProps['source']; label: string; value?: string };
+
+function InfoRow({ icon, label, value }: InfoRowProps) {
+  return (
+    <View style={styles.row}>
+      <View style={styles.rowIconBox}>
+        <Image source={icon} style={styles.rowIcon} />
+      </View>
+      <View style={styles.rowTexts}>
+        <Text style={styles.rowLabel}>{label}</Text>
+        {!!value && <Text style={styles.rowValue}>{value}</Text>}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  dim: { backgroundColor: COLORS.sheet.dim },
+  outside: { flex: 1 },
+  sheet: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    backgroundColor: COLORS.surface.white,
+    overflow: 'hidden',
+  },
+  handleArea: { height: 24, paddingTop: 10, alignItems: 'center' },
+  handle: { width: 38, height: 4, borderRadius: 2, backgroundColor: COLORS.sheet.handle },
+  photo: { width: '100%', height: 238, backgroundColor: COLORS.surface.subtle },
+  close: {
+    position: 'absolute',
+    top: 26,
+    right: 11,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: COLORS.surface.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeIcon: { width: 18, height: 18 },
+  pressed: { opacity: 0.7 },
+  scroll: { flexGrow: 0, flexShrink: 1 },
+  content: { paddingTop: 25, paddingHorizontal: 26 },
+  category: { ...TYPOGRAPHY.cap01.medium, lineHeight: 14, color: COLORS.brand.primary },
+  name: { ...TYPOGRAPHY.h04.extraBold, lineHeight: 35, marginTop: 10, color: COLORS.text.primary },
+  description: { ...TYPOGRAPHY.b05.regular, lineHeight: 15, marginTop: 8, color: COLORS.text.muted },
+  rows: { marginTop: 21 },
+  row: {
+    height: 61,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border.default,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 13,
+  },
+  rowIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    backgroundColor: COLORS.surface.tinted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowIcon: { width: 18, height: 18 },
+  rowTexts: { flex: 1, gap: 4 },
+  rowLabel: { ...TYPOGRAPHY.b05.bold, lineHeight: 15, color: COLORS.text.primary },
+  rowValue: { ...TYPOGRAPHY.cap02.regular, lineHeight: 12, color: COLORS.text.muted },
+  buttons: { marginTop: 21, flexDirection: 'row', gap: 10 },
+  mapButton: { flex: 154 },
+  courseButton: { flex: 186 },
+  button: { height: 53 },
+});
