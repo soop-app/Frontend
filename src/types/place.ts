@@ -2,8 +2,8 @@ import type { ImageProps } from 'expo-image';
 
 export type Place = {
   id: string;
-  /** 사진. 예시 데이터는 require한 파일, API 연결 후에는 사진 주소(https://…) 문자열을 그대로 넣으면 됨 */
-  image: ImageProps['source'];
+  /** 사진. API 연결 후 사진 주소(https://…) 문자열을 그대로 넣으면 됨. 없으면 회색 빈 칸 */
+  image?: ImageProps['source'];
   /** 데이트 지역 (예: 성수동) */
   region: string;
   /** 분류 (예: 소품샵, 카페) */

@@ -7,7 +7,6 @@ import type { Place } from '@/types/place';
 export const PLACES: Place[] = [
   {
     id: 'object-seongsu',
-    image: require('@/assets/images/mock/place-object-seongsu.png'),
     region: '성수동',
     category: '소품샵',
     name: '오브젝트 성수',
@@ -21,7 +20,6 @@ export const PLACES: Place[] = [
   },
   {
     id: 'cafe-poze',
-    image: require('@/assets/images/mock/place-cafe-poze.png'),
     region: '성수동',
     category: '카페',
     name: '카페 포제',
@@ -34,7 +32,6 @@ export const PLACES: Place[] = [
   },
   {
     id: 'groundseesaw-seongsu',
-    image: require('@/assets/images/mock/place-groundseesaw.png'),
     region: '성수동',
     category: '전시',
     name: '그라운드시소 성수',
@@ -47,7 +44,6 @@ export const PLACES: Place[] = [
   },
   {
     id: 'mugeunbon',
-    image: require('@/assets/images/mock/place-mugeunbon.png'),
     region: '성수동',
     category: '식당',
     name: '무근본',

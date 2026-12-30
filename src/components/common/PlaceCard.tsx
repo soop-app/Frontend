@@ -6,7 +6,8 @@ import { SPACE } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
 
 type PlaceCardProps = {
-  image: ImageProps['source'];
+  /** 없으면 회색 빈 칸 */
+  image?: ImageProps['source'];
   /** 분류 (예: 전시, 카페) */
   category: string;
   name: string;

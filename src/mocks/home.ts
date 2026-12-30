@@ -7,7 +7,8 @@ export const USER = { name: '보라', englishName: 'BORA' };
 
 export type RecommendedPlace = {
   id: string;
-  image: ImageProps['source'];
+  /** 사진 주소. 없으면 회색 빈 칸 */
+  image?: ImageProps['source'];
   /** 사진 위 배지 (예: 취향 98%, 카페) */
   badge: string;
   name: string;
@@ -19,7 +20,6 @@ export type RecommendedPlace = {
 export const RECOMMENDED_PLACES: RecommendedPlace[] = [
   {
     id: 'object-seongsu',
-    image: require('@/assets/images/mock/object-seongsu.png'),
     badge: '취향 98%',
     name: '오브젝트 성수',
     distance: '성수역 · 도보 6분',
@@ -27,7 +27,6 @@ export const RECOMMENDED_PLACES: RecommendedPlace[] = [
   },
   {
     id: 'cafe-poze',
-    image: require('@/assets/images/mock/cafe-poze.png'),
     badge: '카페',
     name: '카페 포제',
     distance: '성수역 · 도보 8분',

@@ -28,7 +28,7 @@ export function RecommendedPlaceCard({ image, badge, name, distance, price }: Om
 
 const styles = StyleSheet.create({
   card: { width: 212 },
-  photo: { width: 212, height: 156, borderRadius: RADIUS[17] },
+  photo: { width: 212, height: 156, borderRadius: RADIUS[17], backgroundColor: COLORS.surface.subtle },
   badge: {
     position: 'absolute',
     top: 12,
