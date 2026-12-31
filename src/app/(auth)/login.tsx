@@ -55,7 +55,6 @@ export default function LoginScreen() {
           <View style={styles.buttons}>
             <SocialButton provider="kakao" onPress={login} />
             <SocialButton provider="google" onPress={login} />
-            <SocialButton provider="apple" onPress={login} />
           </View>
 
           <Text style={styles.terms}>
