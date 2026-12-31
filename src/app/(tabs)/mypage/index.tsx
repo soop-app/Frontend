@@ -10,12 +10,16 @@ import { ToggleSwitch } from '@/components/mypage/ToggleSwitch';
 import { COLORS } from '@/constants/colors';
 import { SPACE } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
-import { PROFILE, SAVED_COURSES, TASTE_ANSWERS } from '@/mocks/mypage';
+import { useTaste } from '@/hooks/useTaste';
+import { PROFILE, SAVED_COURSES } from '@/mocks/mypage';
+import { toTasteAnswers } from '@/types/taste.mappers';
 
 // 피그마 05-1. 마이페이지 · 기본
 export default function MyPageScreen() {
   // TODO: 알림 설정 API 연결
   const [notificationOn, setNotificationOn] = useState(true);
+  const { data: taste } = useTaste();
+  const activities = taste ? toTasteAnswers(taste).activities : [];
   const [toastVisible, setToastVisible] = useState(false);
   const hideToast = useCallback(() => setToastVisible(false), []);
 
@@ -62,7 +66,7 @@ export default function MyPageScreen() {
             <MenuRow
               icon={require('@/assets/icons/menu-heart.svg')}
               label="나의 취향 수정"
-              description={TASTE_ANSWERS.activity.join(' · ')}
+              description={activities.join(' · ') || '좋아하는 데이트를 알려주세요'}
               onPress={() => router.push('/mypage/taste')}
             />
             <MenuRow
