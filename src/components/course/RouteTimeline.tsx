@@ -2,12 +2,12 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { Transport } from '@/components/common';
-import { formatPrice } from '@/components/common/PlaceCard';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
-import type { RouteStop } from '@/types/course';
-import type { Place } from '@/types/place';
+import type { RouteStop } from '@/types/course.types';
+import type { Place } from '@/types/place.types';
 import { formatTime } from '@/utils/formatTime';
+import { getPriceLabel } from '@/utils/placeInfo';
 
 type RouteTimelineProps = {
   departure: string;
@@ -68,7 +68,7 @@ export function RouteTimeline({ departure, start, stops, transport, onPressMenu,
                 {place.name}
               </Text>
               <Text style={styles.info} numberOfLines={1}>
-                {stayMinutes}분 머물기 · {formatPrice(place.price)}원
+                {stayMinutes}분 머물기 · {getPriceLabel(place.price)}
               </Text>
             </View>
             <Pressable

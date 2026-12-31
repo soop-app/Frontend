@@ -1,11 +1,11 @@
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { formatPrice } from '@/components/common/PlaceCard';
 import { COLORS } from '@/constants/colors';
 import { RADIUS } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
 import type { RecommendedPlace } from '@/mocks/home';
+import { getPriceLabel } from '@/utils/placeInfo';
 
 // 피그마 02 홈 · "취향에 딱 맞아요" 장소
 export function RecommendedPlaceCard({ image, badge, name, distance, price }: Omit<RecommendedPlace, 'id'>) {
@@ -18,10 +18,15 @@ export function RecommendedPlaceCard({ image, badge, name, distance, price }: Om
       <Text style={styles.name} numberOfLines={1}>
         {name}
       </Text>
-      <Text style={styles.distance} numberOfLines={1}>
-        {distance}
+      {!!distance && (
+        <Text style={styles.distance} numberOfLines={1}>
+          {distance}
+        </Text>
+      )}
+      <Text style={styles.price}>
+        {getPriceLabel(price)}
+        {price !== null && ' / 1인'}
       </Text>
-      <Text style={styles.price}>{formatPrice(price)}원 / 1인</Text>
     </View>
   );
 }

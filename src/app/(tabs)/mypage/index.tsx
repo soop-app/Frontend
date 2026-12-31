@@ -10,7 +10,8 @@ import { ToggleSwitch } from '@/components/mypage/ToggleSwitch';
 import { COLORS } from '@/constants/colors';
 import { SPACE } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
-import { PROFILE, SAVED_COURSES, TASTE_ANSWERS } from '@/mocks/mypage';
+import { PROFILE, TASTE_ANSWERS } from '@/mocks/mypage';
+import { SAVED_COURSES } from '@/mocks/savedCourses';
 
 // 피그마 05-1. 마이페이지 · 기본
 export default function MyPageScreen() {

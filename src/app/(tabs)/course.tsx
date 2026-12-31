@@ -9,6 +9,7 @@ import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { MAX_PLACES, useCourse } from '@/contexts/CourseContext';
 import { toPlacesParams } from '@/utils/courseConditions';
+import { getStationLabel, sumPrices } from '@/utils/placeInfo';
 
 // 홈의 예산 선택지 → 한도 (원). 10만원 이상은 한도 없음
 const BUDGET_LIMITS: Record<string, number> = {
@@ -21,7 +22,7 @@ const BUDGET_LIMITS: Record<string, number> = {
 // 피그마 04-1. 내 코스 · 담은 장소 및 순서 편집
 export default function CourseScreen() {
   const { conditions, departure, setDeparture, places, togglePlace, movePlace, pinnedIds, togglePin } = useCourse();
-  const total = places.reduce((sum, { price }) => sum + price, 0);
+  const { total, unknownCount } = sumPrices(places);
   const isCar = conditions.transport === 'car';
 
   return (
@@ -50,7 +51,7 @@ export default function CourseScreen() {
               image={place.image}
               category={place.category}
               name={place.name}
-              distance={`${place.station} · 도보 ${place.walkMinutes}분`}
+              distance={getStationLabel(place, ' · ')}
               price={place.price}
               pinned={pinnedIds.includes(place.id)}
               onTogglePin={() => togglePin(place.id)}
@@ -90,7 +91,12 @@ export default function CourseScreen() {
             />
             <Text style={styles.transportValue}>{isCar ? '자동차' : '도보'}</Text>
           </View>
-          <BudgetSummary total={total} budget={BUDGET_LIMITS[conditions.budget]} style={styles.budget} />
+          <BudgetSummary
+            total={total}
+            unknownCount={unknownCount}
+            budget={BUDGET_LIMITS[conditions.budget]}
+            style={styles.budget}
+          />
           <Button
             icon={require('@/assets/icons/route.svg')}
             label="최적 경로 만들기"

@@ -12,9 +12,10 @@ export type RecommendedPlace = {
   /** 사진 위 배지 (예: 취향 98%, 카페) */
   badge: string;
   name: string;
-  distance: string;
-  /** 1인 가격 (원) */
-  price: number;
+  /** 가까운 역에서의 거리. 모르면 null */
+  distance: string | null;
+  /** 1인 가격 (원). 모르면 null */
+  price: number | null;
 };
 
 export const RECOMMENDED_PLACES: RecommendedPlace[] = [

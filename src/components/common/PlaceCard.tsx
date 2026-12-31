@@ -11,13 +11,14 @@ type PlaceCardProps = {
   /** 분류 (예: 전시, 카페) */
   category: string;
   name: string;
-  description: string;
-  /** 가까운 역에서의 거리 (예: 서울숲역 도보 4분) */
-  distance: string;
-  /** 영업시간 (예: 10:00 - 19:00) */
-  hours: string;
-  /** 1인 가격 (원) */
-  price: number;
+  /** null이면 줄이 빠짐 */
+  description: string | null;
+  /** 가까운 역에서의 거리 (예: 서울숲역 도보 4분). null이면 줄이 빠짐 */
+  distance: string | null;
+  /** 영업시간 (예: 10:00 - 19:00). null이면 "영업시간 미확인" */
+  hours: string | null;
+  /** 1인 가격 (원). null이면 "가격 미확인" */
+  price: number | null;
   /** 사진 위 "취향 추천" 배지 */
   recommended?: boolean;
   /** true면 "담았어요", false면 "코스에 담기" */
@@ -67,18 +68,22 @@ export function PlaceCard({
             <Text style={styles.name} numberOfLines={1}>
               {name}
             </Text>
-            <Text style={styles.description} numberOfLines={2}>
-              {description}
-            </Text>
+            {!!description && (
+              <Text style={styles.description} numberOfLines={2}>
+                {description}
+              </Text>
+            )}
           </View>
           <View style={styles.details}>
-            <View style={styles.detail}>
-              <Image source={require('@/assets/icons/map-pin.svg')} style={styles.detailIcon} />
-              <Text style={styles.detailText}>{distance}</Text>
-            </View>
+            {!!distance && (
+              <View style={styles.detail}>
+                <Image source={require('@/assets/icons/map-pin.svg')} style={styles.detailIcon} />
+                <Text style={styles.detailText}>{distance}</Text>
+              </View>
+            )}
             <View style={styles.detail}>
               <Image source={require('@/assets/icons/clock.svg')} style={styles.detailIcon} />
-              <Text style={styles.detailText}>{hours}</Text>
+              <Text style={styles.detailText}>{hours ?? '영업시간 미확인'}</Text>
             </View>
           </View>
         </View>
@@ -86,8 +91,14 @@ export function PlaceCard({
 
       <View style={styles.footer}>
         <View style={styles.priceRow}>
-          <Text style={styles.price}>{formatPrice(price)}원</Text>
-          <Text style={styles.priceUnit}>/ 1인</Text>
+          {price === null ? (
+            <Text style={styles.priceUnknown}>가격 미확인</Text>
+          ) : (
+            <>
+              <Text style={styles.price}>{formatPrice(price)}원</Text>
+              <Text style={styles.priceUnit}>/ 1인</Text>
+            </>
+          )}
         </View>
         <Pressable
           accessibilityRole="button"
@@ -148,6 +159,7 @@ const styles = StyleSheet.create({
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   price: { ...TYPOGRAPHY.b01.bold, color: COLORS.text.primary },
+  priceUnknown: { ...TYPOGRAPHY.b04.medium, color: COLORS.text.muted },
   priceUnit: { ...TYPOGRAPHY.cap03.regular, color: COLORS.text.muted },
   add: {
     minWidth: 104,
