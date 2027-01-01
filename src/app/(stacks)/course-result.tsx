@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -14,7 +14,7 @@ import { PlacesStatus } from '@/components/places/PlacesStatus';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { useRemoveFromCart } from '@/hooks/useCart';
-import { useOptimizedCourse } from '@/hooks/useCourses';
+import { useOptimizedCourse, useSaveCourse, useSavedCourse } from '@/hooks/useCourses';
 import { usePlace } from '@/hooks/usePlaces';
 import { useConditionsStore } from '@/store/conditionsStore';
 import type { Place } from '@/types/place.types';
@@ -34,12 +34,17 @@ const formatDuration = (minutes: number) =>
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/course'));
 
-// 피그마 04-2. 내 코스 · 완성된 데이트 코스
+// 피그마 04-2. 내 코스 · 완성된 데이트 코스. id를 넘기면 저장한 코스를 보여줌 (홈 · 05-6)
 export default function CourseResultScreen() {
   const insets = useSafeAreaInsets();
   const conditions = useConditionsStore((state) => state.conditions);
-  const query = useOptimizedCourse(conditions && toOptimizeParams(conditions));
+  const { id: savedId } = useLocalSearchParams<{ id?: string }>();
+  const optimized = useOptimizedCourse(!savedId && conditions ? toOptimizeParams(conditions) : null);
+  const saved = useSavedCourse(savedId);
+  const query = savedId ? saved : optimized;
   const course = query.data;
+  const region = savedId ? saved.data?.region : conditions?.region;
+  const { mutate: saveCourse, isPending: saving } = useSaveCourse();
   const { mutate: remove } = useRemoveFromCart();
   const [detail, setDetail] = useState<Place | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -50,6 +55,17 @@ export default function CourseResultScreen() {
   const recalculate = async () => {
     const { error } = await query.refetch();
     setToast(error ? error.message : '경로를 다시 계산했어요');
+  };
+
+  const save = () => {
+    if (!optimized.data) return;
+    saveCourse(
+      { draftId: optimized.data.draftId, region: conditions?.region },
+      {
+        onSuccess: () => setToast('데이트 코스를 저장했어요'),
+        onError: (error) => setToast(error.message),
+      },
+    );
   };
 
   const removeFromCourse = (place: Place) => {
@@ -86,7 +102,7 @@ export default function CourseResultScreen() {
               <Text style={styles.bannerAccent}>완성!</Text>
             </Text>
             <Text style={styles.bannerDate}>
-              {[formatDate(course.date), conditions?.region, `${course.stops.length}곳`].filter(Boolean).join(' · ')}
+              {[formatDate(course.date), region, `${course.stops.length}곳`].filter(Boolean).join(' · ')}
             </Text>
             <View style={styles.stats}>
               <Stat label="총 소요시간" value={formatDuration(course.totalMinutes)} style={styles.firstStat} />
@@ -110,20 +126,22 @@ export default function CourseResultScreen() {
                 오늘의 일정
               </Text>
             </View>
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={8}
-              disabled={query.isFetching}
-              onPress={recalculate}
-              style={({ pressed }) => [styles.recalculate, (pressed || query.isFetching) && styles.pressed]}
-            >
-              <Image
-                source={require('@/assets/icons/route.svg')}
-                tintColor={COLORS.brand.primary}
-                style={styles.recalculateIcon}
-              />
-              <Text style={styles.recalculateLabel}>다시 계산</Text>
-            </Pressable>
+            {!savedId && (
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={8}
+                disabled={query.isFetching}
+                onPress={recalculate}
+                style={({ pressed }) => [styles.recalculate, (pressed || query.isFetching) && styles.pressed]}
+              >
+                <Image
+                  source={require('@/assets/icons/route.svg')}
+                  tintColor={COLORS.brand.primary}
+                  style={styles.recalculateIcon}
+                />
+                <Text style={styles.recalculateLabel}>다시 계산</Text>
+              </Pressable>
+            )}
           </View>
           <RouteTimeline
             departure={course.departure}
@@ -151,12 +169,14 @@ export default function CourseResultScreen() {
               label="지도 앱으로 길찾기"
               onPress={() => openMapUrl(course.directionsUrl)}
             />
-            {/* TODO: 코스 저장 API를 연결하면 저장한 데이트 코스(05-6)에도 추가 */}
-            <Button
-              icon={require('@/assets/icons/bookmark.svg')}
-              label="코스 저장하기"
-              onPress={() => setToast('데이트 코스를 저장했어요')}
-            />
+            {!savedId && (
+              <Button
+                icon={require('@/assets/icons/bookmark.svg')}
+                label="코스 저장하기"
+                disabled={saving || query.isFetching}
+                onPress={save}
+              />
+            )}
           </View>
         </ScrollView>
       ) : (
@@ -177,7 +197,7 @@ export default function CourseResultScreen() {
           key={detail.id}
           place={loadedDetail ?? detail}
           added
-          onToggleAdd={() => removeFromCourse(detail)}
+          onToggleAdd={savedId ? undefined : () => removeFromCourse(detail)}
           onClose={() => setDetail(null)}
         />
       )}

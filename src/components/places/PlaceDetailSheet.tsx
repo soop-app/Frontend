@@ -25,7 +25,8 @@ type PlaceDetailSheetProps = {
   /** 최신 정보를 받지 못했을 때의 안내 (예: 장소 정보가 만료됐어요. 다시 검색해 주세요.) */
   notice?: string;
   added: boolean;
-  onToggleAdd: () => void;
+  /** 넘기지 않으면 담기 · 빼기 버튼이 빠짐 (저장한 코스) */
+  onToggleAdd?: () => void;
   /** 내려가는 움직임이 끝난 뒤 호출. 여기서 시트를 없애면 됨 */
   onClose: () => void;
 };
@@ -130,16 +131,18 @@ export function PlaceDetailSheet({ place, notice, added, onToggleAdd, onClose }:
                 style={styles.button}
               />
             </View>
-            <View style={styles.courseButton}>
-              <Button
-                tone={added ? 'secondary' : 'primary'}
-                labelWeight="medium"
-                icon={added ? require('@/assets/icons/close.svg') : require('@/assets/icons/plus-circle.svg')}
-                label={added ? '코스에서 빼기' : '코스에 담기'}
-                onPress={onToggleAdd}
-                style={styles.button}
-              />
-            </View>
+            {onToggleAdd && (
+              <View style={styles.courseButton}>
+                <Button
+                  tone={added ? 'secondary' : 'primary'}
+                  labelWeight="medium"
+                  icon={added ? require('@/assets/icons/close.svg') : require('@/assets/icons/plus-circle.svg')}
+                  label={added ? '코스에서 빼기' : '코스에 담기'}
+                  onPress={onToggleAdd}
+                  style={styles.button}
+                />
+              </View>
+            )}
           </View>
         </ScrollView>
       </Animated.View>

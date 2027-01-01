@@ -12,8 +12,9 @@ import { BUDGETS } from '@/constants/budgets';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { useSaveCartSettings } from '@/hooks/useCart';
+import { useSavedCourses } from '@/hooks/useCourses';
 import { useRecommendedPlaces } from '@/hooks/usePlaces';
-import { RECENT_COURSE, USER } from '@/mocks/home';
+import { USER } from '@/mocks/home';
 import { useConditionsStore } from '@/store/conditionsStore';
 import { toPlacesParams } from '@/utils/courseConditions';
 import { toDateString } from '@/utils/formatDate';
@@ -25,6 +26,8 @@ export default function HomeScreen() {
   const [openField, setOpenField] = useState<SearchField | null>(null);
 
   const { mutate: saveSettings } = useSaveCartSettings();
+  const { data: saved } = useSavedCourses(1);
+  const recentCourse = saved?.courses[0];
   const recommended = useRecommendedPlaces({ date: toDateString(new Date()), limit: 10 });
 
   const search = ({ keyword, region, date, start, end, budget, transport, filters }: SearchConditions) => {
@@ -96,8 +99,14 @@ export default function HomeScreen() {
           />
         )}
 
-        {/* TODO: 코스 저장 API가 생기면 저장한 코스를 04-2 화면으로 열기 */}
-        <RecentCourseCard {...RECENT_COURSE} style={styles.recentCourse} />
+        {recentCourse && (
+          <RecentCourseCard
+            title={recentCourse.title}
+            summary={recentCourse.summary}
+            onPress={() => router.push({ pathname: '/course-result', params: { id: recentCourse.id } })}
+            style={styles.recentCourse}
+          />
+        )}
 
         {openField !== null && (
           // 선택 목록이 열려 있을 때 카드 바깥을 누르면 닫힘 (카드는 zIndex로 이 위에 있음)

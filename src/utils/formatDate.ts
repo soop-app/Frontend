@@ -7,3 +7,7 @@ export function formatDate(date: string) {
   const [, month, day] = date.split('-').map(Number);
   return `${month}월 ${day}일`;
 }
+
+/** 올해면 11월 14일, 아니면 2025.04.19 */
+export const formatShortDate = (date: string) =>
+  date.startsWith(`${new Date().getFullYear()}-`) ? formatDate(date) : date.replaceAll('-', '.');

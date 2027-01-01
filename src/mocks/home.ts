@@ -2,5 +2,3 @@
 // TODO: API 연결 후 삭제
 
 export const USER = { name: '보라', englishName: 'BORA' };
-
-export const RECENT_COURSE = { title: '봄날의 성수 데이트', summary: '성수동 · 장소 3곳' };
