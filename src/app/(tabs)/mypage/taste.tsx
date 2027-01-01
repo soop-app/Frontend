@@ -8,20 +8,29 @@ import { COLORS } from '@/constants/colors';
 import { SPACE } from '@/constants/spacing';
 import { TASTE_QUESTIONS } from '@/constants/tasteQuestions';
 import { TYPOGRAPHY } from '@/constants/typography';
-import { TASTE_ANSWERS } from '@/mocks/mypage';
+import { useSaveTaste, useTaste } from '@/hooks/useTaste';
+import { toTaste, toTasteAnswers } from '@/types/taste.mappers';
+import type { TasteAnswers } from '@/types/taste.types';
 import { toggleOption } from '@/utils/toggleOption';
 
 // 피그마 05-5. 마이페이지 · 나의 취향 수정
 export default function EditTasteScreen() {
-  const [answers, setAnswers] = useState<Record<string, string[]>>(TASTE_ANSWERS);
-  const [toastVisible, setToastVisible] = useState(false);
-  const hideToast = useCallback(() => setToastVisible(false), []);
+  const { data: saved, error: loadError } = useTaste();
+  const { mutate: saveTaste, isPending: saving } = useSaveTaste();
+  // 고치기 전에는 저장된 취향을 보여줌
+  const [edited, setEdited] = useState<TasteAnswers | null>(null);
+  const answers = edited ?? (saved ? toTasteAnswers(saved) : {});
+  const [toast, setToast] = useState<string | null>(null);
+  const hideToast = useCallback(() => setToast(null), []);
 
   // 취향 조사(01)처럼 질문마다 하나 이상 골라야 저장 가능
   const incomplete = TASTE_QUESTIONS.some(({ id }) => !answers[id]?.length);
 
-  // TODO: 취향 저장 API 연결. 그전까지는 화면을 나가면 초기화됨
-  const save = () => setToastVisible(true);
+  const save = () =>
+    saveTaste(toTaste(answers), {
+      onSuccess: () => setToast('취향을 저장했어요'),
+      onError: (error) => setToast(error.message),
+    });
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
@@ -47,7 +56,7 @@ export default function EditTasteScreen() {
                     accessibilityRole={multiple ? 'checkbox' : 'radio'}
                     accessibilityState={{ checked: selected }}
                     aria-checked={selected}
-                    onPress={() => setAnswers({ ...answers, [id]: toggleOption(answers[id] ?? [], option, multiple) })}
+                    onPress={() => setEdited({ ...answers, [id]: toggleOption(answers[id] ?? [], option, multiple) })}
                     style={selected ? styles.chipSelected : styles.chip}
                   />
                 );
@@ -56,9 +65,11 @@ export default function EditTasteScreen() {
           </View>
         ))}
 
-        <Button label="변경 내용 저장" disabled={incomplete} onPress={save} style={styles.save} />
+        <Button label="변경 내용 저장" disabled={incomplete || saving} onPress={save} style={styles.save} />
       </ScrollView>
-      {toastVisible && <Toast message="취향을 저장했어요" onHide={hideToast} style={styles.toast} />}
+      {(toast ?? loadError) && (
+        <Toast message={toast ?? loadError!.message} onHide={hideToast} style={styles.toast} />
+      )}
     </SafeAreaView>
   );
 }

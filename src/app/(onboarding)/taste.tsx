@@ -1,14 +1,17 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Progress, Selection, TextButton } from '@/components/common';
+import { Button, Progress, Selection, TextButton, Toast } from '@/components/common';
 import { COLORS } from '@/constants/colors';
 import { SPACE } from '@/constants/spacing';
 import { TASTE_QUESTIONS } from '@/constants/tasteQuestions';
 import { TYPOGRAPHY } from '@/constants/typography';
+import { useSaveTaste } from '@/hooks/useTaste';
+import { toTaste } from '@/types/taste.mappers';
+import type { TasteAnswers } from '@/types/taste.types';
 import { toggleOption } from '@/utils/toggleOption';
 
 // 로그인 화면이 뒤에 남지 않게 비우고 홈으로
@@ -21,7 +24,9 @@ const goHome = () => {
 export default function TasteScreen() {
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState(1);
-  const [answers, setAnswers] = useState<Record<string, string[]>>({});
+  const [answers, setAnswers] = useState<TasteAnswers>({});
+  const { mutate: saveTaste, isPending: saving, error, reset } = useSaveTaste();
+  const hideError = useCallback(() => reset(), [reset]);
 
   const question = TASTE_QUESTIONS[step - 1];
   const selected = answers[question.id] ?? [];
@@ -77,12 +82,11 @@ export default function TasteScreen() {
       <View style={[styles.footer, { paddingBottom: Math.max(10, insets.bottom) }]}>
         <Button label="이전" tone="secondary" nav="prev" onPress={goPrev} style={styles.prev} />
         {isLast ? (
-          // TODO: 취향 저장 API 연결
           <Button
             label="취향 저장하고 시작하기"
             icon={require('@/assets/icons/check-thin.svg')}
-            disabled={selected.length === 0}
-            onPress={goHome}
+            disabled={selected.length === 0 || saving}
+            onPress={() => saveTaste(toTaste(answers), { onSuccess: goHome })}
             style={styles.save}
           />
         ) : (
@@ -95,6 +99,7 @@ export default function TasteScreen() {
           />
         )}
       </View>
+      {error && <Toast message={error.message} onHide={hideError} style={styles.toast} />}
     </View>
   );
 }
@@ -124,4 +129,5 @@ const styles = StyleSheet.create({
   prev: { width: 109 },
   next: { flex: 1 },
   save: { flex: 1, height: 53, gap: SPACE[8] },
+  toast: { position: 'absolute', bottom: 100 }, // 아래 버튼 영역 위
 });
