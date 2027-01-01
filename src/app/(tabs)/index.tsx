@@ -8,9 +8,11 @@ import { RecentCourseCard } from '@/components/home/RecentCourseCard';
 import { RecommendedPlaceCard } from '@/components/home/RecommendedPlaceCard';
 import { PlacesStatus } from '@/components/places/PlacesStatus';
 import { SearchCard, type SearchConditions, type SearchField } from '@/components/home/SearchCard';
+import { BUDGETS } from '@/constants/budgets';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { useCourse } from '@/contexts/CourseContext';
+import { useSaveCartSettings } from '@/hooks/useCart';
 import { useRecommendedPlaces } from '@/hooks/usePlaces';
 import { RECENT_COURSE, USER } from '@/mocks/home';
 import { toPlacesParams } from '@/utils/courseConditions';
@@ -22,11 +24,15 @@ export default function HomeScreen() {
   const { setConditions } = useCourse();
   const [openField, setOpenField] = useState<SearchField | null>(null);
 
+  const { mutate: saveSettings } = useSaveCartSettings();
   const recommended = useRecommendedPlaces({ date: toDateString(new Date()), limit: 10 });
 
   const search = ({ keyword, region, date, start, end, budget, transport, filters }: SearchConditions) => {
     const conditions = { region, date: toDateString(date), start, end, budget, transport };
     setConditions(conditions);
+    // 내 코스 화면과 최적 경로에서 쓰는 설정
+    const { min, max } = BUDGETS.find(({ label }) => label === budget)!;
+    saveSettings({ transport, budgetMin: min, budgetMax: max });
     router.push({
       pathname: '/places',
       params: { ...toPlacesParams(conditions), q: keyword.trim(), filters: filters.join(',') },

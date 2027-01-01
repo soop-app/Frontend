@@ -10,8 +10,11 @@ export const getPriceLabel = (price: number | null) => (price === null ? '가격
 export const getStationLabel = ({ nearestStation }: Place, separator = ' ') =>
   nearestStation && `${nearestStation.name}${separator}도보 ${nearestStation.walkMinutes}분`;
 
-/** 가격을 아는 장소만 더한 1인 합계와, 가격을 모르는 장소 수 */
+// 예산이 두 사람 합산이라 비용도 두 사람으로 계산. 1인 비용으로 보여주려면 1로 바꿈
+const PEOPLE = 2;
+
+/** 가격을 아는 장소만 더한 2인 합계와, 가격을 모르는 장소 수 */
 export const sumPrices = (places: Place[]) => ({
-  total: places.reduce((sum, { price }) => sum + (price ?? 0), 0),
+  total: PEOPLE * places.reduce((sum, { price }) => sum + (price ?? 0), 0),
   unknownCount: places.filter(({ price }) => price === null).length,
 });

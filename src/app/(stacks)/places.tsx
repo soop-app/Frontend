@@ -11,7 +11,7 @@ import { PlacesStatus } from '@/components/places/PlacesStatus';
 import { COLORS } from '@/constants/colors';
 import { RADIUS } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
-import { MAX_PLACES, useCourse } from '@/contexts/CourseContext';
+import { useAddToCart, useCart, useRemoveFromCart } from '@/hooks/useCart';
 import { usePlace, useRecommendedPlaces, useSearchPlaces } from '@/hooks/usePlaces';
 import type { Place } from '@/types/place.types';
 import { formatDate, toDateString } from '@/utils/formatDate';
@@ -79,8 +79,10 @@ export default function PlacesScreen() {
   const date = params.date ?? toDateString(new Date());
   const [filters, setFilters] = useState<string[]>(() => initialFilters?.split(',').filter(Boolean) ?? []);
   const [sort, setSort] = useState<Sort>('recommended');
-  const { places: addedPlaces, togglePlace } = useCourse();
-  const addedIds = addedPlaces.map(({ id }) => id);
+  const { data: cart } = useCart();
+  const addedIds = cart?.items.map(({ place }) => place.id) ?? [];
+  const add = useAddToCart();
+  const remove = useRemoveFromCart();
   const [detail, setDetail] = useState<Place | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const hideToast = useCallback(() => setToast(null), []);
@@ -104,12 +106,19 @@ export default function PlacesScreen() {
 
   const toggleAdd = (place: Place) => {
     const isAdded = addedIds.includes(place.id);
-    if (!isAdded && addedIds.length >= MAX_PLACES) {
-      setToast(`장소는 최대 ${MAX_PLACES}개까지 담을 수 있어요`);
-      return;
-    }
-    setToast(isAdded ? null : '내 코스에 장소를 담았어요');
-    togglePlace(place);
+    setToast(null);
+    add.reset();
+    remove.reset();
+    (isAdded ? remove : add).mutate(place.id, {
+      onSuccess: () => setToast(isAdded ? null : '내 코스에 장소를 담았어요'),
+      onError: (error) => setToast(error.message),
+    });
+  };
+
+  const openDetail = (place: Place) => {
+    add.reset(); // 다른 장소를 담다가 난 오류가 보이지 않게
+    remove.reset();
+    setDetail(place);
   };
 
   return (
@@ -204,7 +213,7 @@ export default function PlacesScreen() {
             recommended={item.matchPercent !== null && item.matchPercent >= RECOMMENDED_PERCENT}
             added={addedIds.includes(item.id)}
             onToggleAdd={() => toggleAdd(item)}
-            onPress={() => setDetail(item)}
+            onPress={() => openDetail(item)}
             style={styles.card}
           />
         )}
@@ -228,7 +237,7 @@ export default function PlacesScreen() {
         <PlaceDetailSheet
           key={detail.id}
           place={loadedDetail ?? detail}
-          notice={detailError?.message}
+          notice={(add.error ?? remove.error ?? detailError)?.message}
           added={addedIds.includes(detail.id)}
           onToggleAdd={() => toggleAdd(detail)}
           onClose={() => setDetail(null)}

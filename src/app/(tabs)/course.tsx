@@ -1,29 +1,42 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AddPlaceButton, Button, CoursePlaceItem, Header, PlaceInput, SectionTitle } from '@/components/common';
+import { AddPlaceButton, Button, CoursePlaceItem, Header, PlaceInput, SectionTitle, Toast } from '@/components/common';
 import { BudgetSummary } from '@/components/course/BudgetSummary';
+import { PlacesStatus } from '@/components/places/PlacesStatus';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
-import { MAX_PLACES, useCourse } from '@/contexts/CourseContext';
+import { useCourse } from '@/contexts/CourseContext';
+import { useCart, usePinCartItem, useRemoveFromCart, useReorderCart } from '@/hooks/useCart';
 import { toPlacesParams } from '@/utils/courseConditions';
 import { getStationLabel, sumPrices } from '@/utils/placeInfo';
 
-// 홈의 예산 선택지 → 한도 (원). 10만원 이상은 한도 없음
-const BUDGET_LIMITS: Record<string, number> = {
-  '3만원 이하': 30000,
-  '3~5만원': 50000,
-  '5~8만원': 80000,
-  '8~10만원': 100000,
-};
-
 // 피그마 04-1. 내 코스 · 담은 장소 및 순서 편집
 export default function CourseScreen() {
-  const { conditions, departure, setDeparture, places, togglePlace, movePlace, pinnedIds, togglePin } = useCourse();
-  const { total, unknownCount } = sumPrices(places);
-  const isCar = conditions.transport === 'car';
+  const { conditions, departure, setDeparture } = useCourse();
+  const cart = useCart();
+  const { mutate: remove } = useRemoveFromCart();
+  const { mutate: pin } = usePinCartItem();
+  const { mutate: reorder } = useReorderCart();
+  const [toast, setToast] = useState<string | null>(null);
+  const hideToast = useCallback(() => setToast(null), []);
+  const onError = (error: Error) => setToast(error.message);
+
+  const items = cart.data?.items ?? [];
+  const max = cart.data?.max ?? 5;
+  const settings = cart.data?.settings;
+  const { total, unknownCount } = sumPrices(items.map(({ place }) => place));
+  const isCar = settings?.transport === 'car';
+
+  // index의 장소를 한 칸 위(-1)나 아래(1)로 옮김
+  const move = (index: number, step: -1 | 1) => {
+    const ids = items.map(({ place }) => place.id);
+    [ids[index], ids[index + step]] = [ids[index + step], ids[index]];
+    reorder(ids, { onError });
+  };
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
@@ -39,12 +52,20 @@ export default function CourseScreen() {
 
         <View style={styles.listHeader}>
           <Text style={styles.listLabel}>담은 장소</Text>
-          <Text style={styles.count}>{places.length}</Text>
-          <Text style={styles.max}>최대 {MAX_PLACES}개</Text>
+          <Text style={styles.count}>{items.length}</Text>
+          <Text style={styles.max}>최대 {max}개</Text>
         </View>
         <View style={styles.list}>
-          {places.length === 0 && <Text style={styles.empty}>아직 담은 장소가 없어요</Text>}
-          {places.map((place, index) => (
+          {items.length === 0 && (
+            <PlacesStatus
+              loading={cart.isPending}
+              error={cart.error?.message}
+              onRetry={cart.refetch}
+              emptyMessage="아직 담은 장소가 없어요"
+              style={styles.empty}
+            />
+          )}
+          {items.map(({ place, pinned }, index) => (
             <CoursePlaceItem
               key={place.id}
               order={index + 1}
@@ -53,18 +74,18 @@ export default function CourseScreen() {
               name={place.name}
               distance={getStationLabel(place, ' · ')}
               price={place.price}
-              pinned={pinnedIds.includes(place.id)}
-              onTogglePin={() => togglePin(place.id)}
-              onMoveUp={index > 0 ? () => movePlace(index, -1) : undefined}
-              onMoveDown={index < places.length - 1 ? () => movePlace(index, 1) : undefined}
-              onDelete={() => togglePlace(place)}
+              pinned={pinned}
+              onTogglePin={() => pin({ placeId: place.id, pinned: !pinned }, { onError })}
+              onMoveUp={index > 0 ? () => move(index, -1) : undefined}
+              onMoveDown={index < items.length - 1 ? () => move(index, 1) : undefined}
+              onDelete={() => remove(place.id, { onError })}
               style={styles.item}
             />
           ))}
         </View>
         <AddPlaceButton
-          count={places.length}
-          max={MAX_PLACES}
+          count={items.length}
+          max={max}
           onPress={() => router.push({ pathname: '/places', params: toPlacesParams(conditions) })}
           style={styles.addButton}
         />
@@ -94,19 +115,20 @@ export default function CourseScreen() {
           <BudgetSummary
             total={total}
             unknownCount={unknownCount}
-            budget={BUDGET_LIMITS[conditions.budget]}
+            budget={settings?.budgetMax ?? null}
             style={styles.budget}
           />
           <Button
             icon={require('@/assets/icons/route.svg')}
             label="최적 경로 만들기"
-            disabled={places.length === 0}
+            disabled={items.length === 0}
             onPress={() => router.push('/course-result')}
             style={styles.routeButton}
           />
           <Text style={styles.routeGuide}>영업시간과 이동 거리를 고려해 최적 순서로 정리해드려요.</Text>
         </View>
       </ScrollView>
+      {toast !== null && <Toast message={toast} onHide={hideToast} style={styles.toast} />}
     </SafeAreaView>
   );
 }
@@ -128,7 +150,8 @@ const styles = StyleSheet.create({
   max: { ...TYPOGRAPHY.cap02.regular, lineHeight: 12, color: COLORS.text.muted },
   list: { marginTop: 13, marginLeft: 20, marginRight: 22, borderTopWidth: 1, borderTopColor: COLORS.border.subtle },
   item: { height: 141, borderBottomWidth: 1, borderBottomColor: COLORS.border.subtle },
-  empty: { ...TYPOGRAPHY.b04.regular, marginTop: 40, marginBottom: 16, textAlign: 'center', color: COLORS.text.muted },
+  empty: { marginTop: 40, marginBottom: 16 },
+  toast: { position: 'absolute', bottom: 24 },
   addButton: { marginTop: 24, marginHorizontal: 28 },
   settings: {
     height: 416,
