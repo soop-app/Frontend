@@ -10,14 +10,14 @@ import { DepartureSearch } from '@/components/course/DepartureSearch';
 import { PlacesStatus } from '@/components/places/PlacesStatus';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
-import { useCourse } from '@/contexts/CourseContext';
 import { useCart, usePinCartItem, useRemoveFromCart, useReorderCart, useSaveCartSettings } from '@/hooks/useCart';
+import { useConditionsStore } from '@/store/conditionsStore';
 import { toPlacesParams } from '@/utils/courseConditions';
 import { getStationLabel, sumPrices } from '@/utils/placeInfo';
 
 // 피그마 04-1. 내 코스 · 담은 장소 및 순서 편집
 export default function CourseScreen() {
-  const { conditions } = useCourse();
+  const conditions = useConditionsStore((state) => state.conditions);
   const cart = useCart();
   const { mutate: remove } = useRemoveFromCart();
   const { mutate: pin } = usePinCartItem();
@@ -38,6 +38,12 @@ export default function CourseScreen() {
     const ids = items.map(({ place }) => place.id);
     [ids[index], ids[index + step]] = [ids[index + step], ids[index]];
     reorder(ids, { onError });
+  };
+
+  const makeCourse = () => {
+    if (!settings?.start) setToast('출발 위치를 먼저 정해 주세요');
+    else if (!conditions) setToast('홈에서 날짜와 시간을 먼저 골라 주세요');
+    else router.push('/course-result');
   };
 
   return (
@@ -88,7 +94,7 @@ export default function CourseScreen() {
         <AddPlaceButton
           count={items.length}
           max={max}
-          onPress={() => router.push({ pathname: '/places', params: toPlacesParams(conditions) })}
+          onPress={() => router.push({ pathname: '/places', params: conditions ? toPlacesParams(conditions) : {} })}
           style={styles.addButton}
         />
 
@@ -121,7 +127,7 @@ export default function CourseScreen() {
             icon={require('@/assets/icons/route.svg')}
             label="최적 경로 만들기"
             disabled={items.length === 0}
-            onPress={() => (settings?.start ? router.push('/course-result') : setToast('출발 위치를 먼저 정해 주세요'))}
+            onPress={makeCourse}
             style={styles.routeButton}
           />
           <Text style={styles.routeGuide}>영업시간과 이동 거리를 고려해 최적 순서로 정리해드려요.</Text>

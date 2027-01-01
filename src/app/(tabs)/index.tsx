@@ -11,17 +11,17 @@ import { SearchCard, type SearchConditions, type SearchField } from '@/component
 import { BUDGETS } from '@/constants/budgets';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
-import { useCourse } from '@/contexts/CourseContext';
 import { useSaveCartSettings } from '@/hooks/useCart';
 import { useRecommendedPlaces } from '@/hooks/usePlaces';
 import { RECENT_COURSE, USER } from '@/mocks/home';
+import { useConditionsStore } from '@/store/conditionsStore';
 import { toPlacesParams } from '@/utils/courseConditions';
 import { toDateString } from '@/utils/formatDate';
 
 // 피그마 02. 홈 (02-1 ~ 02-8)
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const { setConditions } = useCourse();
+  const setConditions = useConditionsStore((state) => state.setConditions);
   const [openField, setOpenField] = useState<SearchField | null>(null);
 
   const { mutate: saveSettings } = useSaveCartSettings();

@@ -6,13 +6,12 @@ import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
 import type { RouteStop } from '@/types/course.types';
 import type { Place } from '@/types/place.types';
-import { formatTime } from '@/utils/formatTime';
 import { getPriceLabel } from '@/utils/placeInfo';
 
 type RouteTimelineProps = {
   departure: string;
-  /** 출발 시각 (자정부터 지난 분) */
-  start: number;
+  /** 출발 시각 (예: 13:00) */
+  departAt: string;
   stops: RouteStop[];
   transport: Transport;
   /** 장소 오른쪽 ··· 버튼 */
@@ -26,7 +25,7 @@ const MOVES = {
 } as const;
 
 // 피그마 04-2 · 오늘의 일정
-export function RouteTimeline({ departure, start, stops, transport, onPressMenu, style }: RouteTimelineProps) {
+export function RouteTimeline({ departure, departAt, stops, transport, onPressMenu, style }: RouteTimelineProps) {
   const move = MOVES[transport];
 
   return (
@@ -37,14 +36,14 @@ export function RouteTimeline({ departure, start, stops, transport, onPressMenu,
           <Image source={require('@/assets/icons/place-pin.svg')} tintColor={COLORS.surface.white} style={styles.pin} />
         </View>
         <View style={styles.departureTexts}>
-          <Text style={styles.time}>{formatTime(start)}</Text>
+          <Text style={styles.time}>{departAt}</Text>
           <Text style={styles.departureName} numberOfLines={1}>
             {`${departure} 출발`.trim()}
           </Text>
         </View>
       </View>
 
-      {stops.map(({ place, arrival, stayMinutes, moveMinutes }, index) => (
+      {stops.map(({ place, arrival, waitMinutes, stayMinutes, moveMinutes }, index) => (
         <View key={place.id}>
           <View style={[styles.move, index === 0 && styles.firstMove]}>
             <Image source={move.icon} tintColor={COLORS.brand.primary} style={styles.moveIcon} />
@@ -63,11 +62,12 @@ export function RouteTimeline({ departure, start, stops, transport, onPressMenu,
               style={styles.photo}
             />
             <View style={styles.stopTexts}>
-              <Text style={styles.time}>{formatTime(arrival)}</Text>
+              <Text style={styles.time}>{arrival}</Text>
               <Text style={styles.name} numberOfLines={1}>
                 {place.name}
               </Text>
               <Text style={styles.info} numberOfLines={1}>
+                {waitMinutes > 0 && `${waitMinutes}분 대기 · `}
                 {stayMinutes}분 머물기 · {getPriceLabel(place.price)}
               </Text>
             </View>

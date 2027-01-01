@@ -10,16 +10,17 @@ import { formatPrice } from '@/components/common/PlaceCard';
 import { RouteMap } from '@/components/course/RouteMap';
 import { RouteTimeline } from '@/components/course/RouteTimeline';
 import { PlaceDetailSheet } from '@/components/places/PlaceDetailSheet';
+import { PlacesStatus } from '@/components/places/PlacesStatus';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
-import { useCourse } from '@/contexts/CourseContext';
-import { useCart, useRemoveFromCart } from '@/hooks/useCart';
+import { useRemoveFromCart } from '@/hooks/useCart';
+import { useOptimizedCourse } from '@/hooks/useCourses';
 import { usePlace } from '@/hooks/usePlaces';
-import { buildSampleRoute } from '@/mocks/course';
+import { useConditionsStore } from '@/store/conditionsStore';
 import type { Place } from '@/types/place.types';
+import { toOptimizeParams } from '@/utils/courseConditions';
 import { formatDate } from '@/utils/formatDate';
-import { openMap } from '@/utils/openMap';
-import { sumPrices } from '@/utils/placeInfo';
+import { openMapUrl } from '@/utils/openMap';
 
 // 214 → 3시간 34분
 const formatDuration = (minutes: number) =>
@@ -36,28 +37,27 @@ const goBack = () => (router.canGoBack() ? router.back() : router.replace('/cour
 // 피그마 04-2. 내 코스 · 완성된 데이트 코스
 export default function CourseResultScreen() {
   const insets = useSafeAreaInsets();
-  const { conditions } = useCourse();
-  const { data: cart } = useCart();
-  const places = cart?.items.map(({ place }) => place) ?? [];
+  const conditions = useConditionsStore((state) => state.conditions);
+  const query = useOptimizedCourse(conditions && toOptimizeParams(conditions));
+  const course = query.data;
   const { mutate: remove } = useRemoveFromCart();
   const [detail, setDetail] = useState<Place | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const hideToast = () => setToast(null); // React Compiler가 기억해 줌
-  // 장바구니에는 소개 · 영업시간이 없어서 상세를 받아 채움
-  const { data: loadedDetail } = usePlace(detail?.id, conditions.date);
-  const showNotReady = () => setToast('준비 중인 메뉴에요');
+  // 완성된 코스에는 소개 · 영업시간이 없어서 상세를 받아 채움
+  const { data: loadedDetail } = usePlace(detail?.id, course?.date ?? '');
 
-  // TODO: 최적 경로 API 연결
-  const stops = buildSampleRoute(places, conditions.start);
-  const { total: totalPrice, unknownCount } = sumPrices(places);
-  // 피그마와 같이 출발 위치에서 첫 장소까지는 빼고, 장소 사이의 이동만 더함
-  const moving = stops.slice(1).reduce((sum, { moveMinutes }) => sum + moveMinutes, 0);
-  const staying = stops.reduce((sum, { stayMinutes }) => sum + stayMinutes, 0);
+  const recalculate = async () => {
+    const { error } = await query.refetch();
+    setToast(error ? error.message : '경로를 다시 계산했어요');
+  };
 
   const removeFromCourse = (place: Place) => {
     setDetail(null);
-    remove(place.id, { onError: (error) => setToast(error.message) });
-    if (places.length === 1) goBack();
+    remove(place.id, {
+      onSuccess: ({ items }) => (items.length > 0 ? recalculate() : goBack()),
+      onError: (error) => setToast(error.message),
+    });
   };
 
   return (
@@ -72,85 +72,102 @@ export default function CourseResultScreen() {
         <View style={styles.headerDivider} />
       </View>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: Math.max(34, insets.bottom) }}
-      >
-        {/* 위로 당겼을 때 헤더와 배너 사이가 끊겨 보이지 않게 */}
-        <View style={styles.overscroll} />
-        <View style={styles.banner}>
-          <Text style={styles.bannerEyebrow}>YOUR PERFECT DAY</Text>
-          <Text style={styles.bannerTitle}>
-            {'우리만의 데이트 코스\n'}
-            <Text style={styles.bannerAccent}>완성!</Text>
-          </Text>
-          <Text style={styles.bannerDate}>
-            {formatDate(conditions.date)} · {conditions.region} · {places.length}곳
-          </Text>
-          <View style={styles.stats}>
-            <Stat label="총 소요시간" value={formatDuration(staying + moving)} style={styles.firstStat} />
-            <View style={styles.statDivider} />
-            <Stat label="이동시간" value={formatDuration(moving)} style={styles.secondStat} />
-            <View style={styles.statDivider} />
-            <Stat
-              label={unknownCount > 0 ? `예상 비용 (${unknownCount}곳 미확인)` : '예상 비용'}
-              value={`${formatPrice(totalPrice)}원`}
-              style={styles.thirdStat}
-            />
-          </View>
-        </View>
-
-        <RouteMap places={places} onPressZoom={showNotReady} style={styles.map} />
-
-        <View style={styles.sectionHeader}>
-          <View style={styles.sectionTexts}>
-            <Text style={styles.eyebrow}>OPTIMIZED ROUTE</Text>
-            <Text accessibilityRole="header" style={styles.sectionTitle}>
-              오늘의 일정
+      {course ? (
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: Math.max(34, insets.bottom) }}
+        >
+          {/* 위로 당겼을 때 헤더와 배너 사이가 끊겨 보이지 않게 */}
+          <View style={styles.overscroll} />
+          <View style={styles.banner}>
+            <Text style={styles.bannerEyebrow}>YOUR PERFECT DAY</Text>
+            <Text style={styles.bannerTitle}>
+              {'우리만의 데이트 코스\n'}
+              <Text style={styles.bannerAccent}>완성!</Text>
             </Text>
+            <Text style={styles.bannerDate}>
+              {[formatDate(course.date), conditions?.region, `${course.stops.length}곳`].filter(Boolean).join(' · ')}
+            </Text>
+            <View style={styles.stats}>
+              <Stat label="총 소요시간" value={formatDuration(course.totalMinutes)} style={styles.firstStat} />
+              <View style={styles.statDivider} />
+              <Stat label="이동시간" value={formatDuration(course.travelMinutes)} style={styles.secondStat} />
+              <View style={styles.statDivider} />
+              <Stat
+                label={course.unknownPriceCount > 0 ? `예상 비용 (${course.unknownPriceCount}곳 미확인)` : '예상 비용'}
+                value={`${formatPrice(course.cost)}원`}
+                style={styles.thirdStat}
+              />
+            </View>
           </View>
-          {/* TODO: 최적 경로 API를 연결하면 다시 계산 */}
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={8}
-            onPress={showNotReady}
-            style={({ pressed }) => [styles.recalculate, pressed && styles.pressed]}
-          >
-            <Image
-              source={require('@/assets/icons/route.svg')}
-              tintColor={COLORS.brand.primary}
-              style={styles.recalculateIcon}
-            />
-            <Text style={styles.recalculateLabel}>다시 계산</Text>
-          </Pressable>
-        </View>
-        <RouteTimeline
-          departure={cart?.settings.start?.name ?? ''}
-          start={conditions.start}
-          stops={stops}
-          transport={cart?.settings.transport ?? conditions.transport}
-          onPressMenu={setDetail}
-          style={styles.timeline}
-        />
 
-        <View style={styles.buttons}>
-          {/* TODO: 장소 좌표가 생기면 전체 경로 길찾기로 바꿈. 지금은 첫 장소를 지도에서 검색 */}
-          <Button
-            tone="secondary"
-            icon={require('@/assets/icons/map.svg')}
-            label="지도 앱으로 길찾기"
-            disabled={places.length === 0}
-            onPress={() => openMap(places[0])}
+          <RouteMap places={course.stops.map(({ place }) => place)} onPressZoom={() => setToast('준비 중인 메뉴에요')} style={styles.map} />
+
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionTexts}>
+              <Text style={styles.eyebrow}>OPTIMIZED ROUTE</Text>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>
+                오늘의 일정
+              </Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={8}
+              disabled={query.isFetching}
+              onPress={recalculate}
+              style={({ pressed }) => [styles.recalculate, (pressed || query.isFetching) && styles.pressed]}
+            >
+              <Image
+                source={require('@/assets/icons/route.svg')}
+                tintColor={COLORS.brand.primary}
+                style={styles.recalculateIcon}
+              />
+              <Text style={styles.recalculateLabel}>다시 계산</Text>
+            </Pressable>
+          </View>
+          <RouteTimeline
+            departure={course.departure}
+            departAt={course.departAt}
+            stops={course.stops}
+            transport={course.transport}
+            onPressMenu={setDetail}
+            style={styles.timeline}
           />
-          {/* TODO: 코스 저장 API를 연결하면 저장한 데이트 코스(05-6)에도 추가 */}
-          <Button
-            icon={require('@/assets/icons/bookmark.svg')}
-            label="코스 저장하기"
-            disabled={places.length === 0}
-            onPress={() => setToast('데이트 코스를 저장했어요')}
-          />
-        </View>
-      </ScrollView>
+
+          {course.notices.length > 0 && (
+            <View style={styles.notices}>
+              {course.notices.map((notice) => (
+                <Text key={notice} style={styles.notice}>
+                  · {notice}
+                </Text>
+              ))}
+            </View>
+          )}
+
+          <View style={styles.buttons}>
+            <Button
+              tone="secondary"
+              icon={require('@/assets/icons/map.svg')}
+              label="지도 앱으로 길찾기"
+              onPress={() => openMapUrl(course.directionsUrl)}
+            />
+            {/* TODO: 코스 저장 API를 연결하면 저장한 데이트 코스(05-6)에도 추가 */}
+            <Button
+              icon={require('@/assets/icons/bookmark.svg')}
+              label="코스 저장하기"
+              onPress={() => setToast('데이트 코스를 저장했어요')}
+            />
+          </View>
+        </ScrollView>
+      ) : (
+        <PlacesStatus
+          loading={query.isFetching}
+          error={query.error?.message}
+          onRetry={query.refetch}
+          emptyMessage="홈에서 날짜와 시간을 먼저 골라 주세요"
+          style={styles.status}
+        />
+      )}
 
       {toast !== null && (
         <Toast message={toast} onHide={hideToast} style={[styles.toast, { bottom: Math.max(34, insets.bottom) }]} />
@@ -265,6 +282,9 @@ const styles = StyleSheet.create({
   recalculateIcon: { width: 13, height: 13 },
   recalculateLabel: { ...TYPOGRAPHY.cap02.regular, lineHeight: 12, color: COLORS.brand.strong },
   timeline: { marginTop: 22 },
+  notices: { marginTop: 24, marginHorizontal: 28, gap: 6 },
+  notice: { ...TYPOGRAPHY.cap01.regular, lineHeight: 18, color: COLORS.text.muted },
+  status: { flex: 1 },
   buttons: { marginTop: 36, marginHorizontal: 28, gap: 12 },
   toast: { position: 'absolute' },
 });

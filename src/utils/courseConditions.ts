@@ -1,4 +1,4 @@
-import type { CourseConditions } from '@/types/course.types';
+import type { CourseConditions, OptimizeParams } from '@/types/course.types';
 
 import { formatTime } from './formatTime';
 
@@ -10,4 +10,11 @@ export const toPlacesParams = ({ region, date, start, end, budget, transport }: 
   endTime: formatTime(end),
   budget,
   transport,
+});
+
+/** 데이트 조건 → 최적 경로를 만들 때 서버에 보내는 값 */
+export const toOptimizeParams = ({ date, start, end }: CourseConditions): OptimizeParams => ({
+  date,
+  startTime: formatTime(start),
+  endTime: formatTime(end),
 });
