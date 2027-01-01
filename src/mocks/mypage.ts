@@ -23,9 +23,3 @@ export const TASTE_ANSWERS = {
   mood: ['감성적인 분위기'],
   walking: ['보통'],
 };
-
-// 피그마 05-6
-export const SAVED_COURSES = [
-  { id: 'spring-seongsu', date: '2025.04.19', title: '봄날의 성수 데이트', summary: '성수동 · 장소 3곳' },
-  { id: 'our-seongsu', date: '11월 14일', title: '성수동 우리만의 데이트', summary: '성수동 · 장소 3곳' },
-];

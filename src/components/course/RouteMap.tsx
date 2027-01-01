@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
-import type { Place } from '@/types/place';
+import type { Place } from '@/types/place.types';
 
 type RouteMapProps = {
   /** 방문 순서대로 */

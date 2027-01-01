@@ -14,8 +14,9 @@ import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { useCourse } from '@/contexts/CourseContext';
 import { buildSampleRoute } from '@/mocks/course';
-import type { Place } from '@/types/place';
+import type { Place } from '@/types/place.types';
 import { openMap } from '@/utils/openMap';
+import { sumPrices } from '@/utils/placeInfo';
 
 // 214 → 3시간 34분
 const formatDuration = (minutes: number) =>
@@ -40,7 +41,7 @@ export default function CourseResultScreen() {
 
   // TODO: 최적 경로 API 연결
   const stops = buildSampleRoute(places, conditions.start);
-  const totalPrice = places.reduce((sum, { price }) => sum + price, 0);
+  const { total: totalPrice, unknownCount } = sumPrices(places);
   // 피그마와 같이 출발 위치에서 첫 장소까지는 빼고, 장소 사이의 이동만 더함
   const moving = stops.slice(1).reduce((sum, { moveMinutes }) => sum + moveMinutes, 0);
   const staying = stops.reduce((sum, { stayMinutes }) => sum + stayMinutes, 0);
@@ -83,7 +84,11 @@ export default function CourseResultScreen() {
             <View style={styles.statDivider} />
             <Stat label="이동시간" value={formatDuration(moving)} style={styles.secondStat} />
             <View style={styles.statDivider} />
-            <Stat label="예상 비용" value={`${formatPrice(totalPrice)}원`} style={styles.thirdStat} />
+            <Stat
+              label={unknownCount > 0 ? `예상 비용 (${unknownCount}곳 미확인)` : '예상 비용'}
+              value={`${formatPrice(totalPrice)}원`}
+              style={styles.thirdStat}
+            />
           </View>
         </View>
 

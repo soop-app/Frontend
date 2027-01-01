@@ -1,6 +1,6 @@
 import type { Transport } from '@/components/common';
 
-import type { Place } from './place';
+import type { Place } from './place.types';
 
 /** 홈에서 고른 데이트 조건 */
 export type CourseConditions = {

@@ -2,8 +2,8 @@ import { createContext, use, useState, type ReactNode } from 'react';
 
 import { SAMPLE_CONDITIONS, SAMPLE_DEPARTURE, SAMPLE_PINNED_IDS } from '@/mocks/course';
 import { ADDED_PLACE_IDS, PLACES } from '@/mocks/places';
-import type { CourseConditions } from '@/types/course';
-import type { Place } from '@/types/place';
+import type { CourseConditions } from '@/types/course.types';
+import type { Place } from '@/types/place.types';
 import { toggleOption } from '@/utils/toggleOption';
 
 /** 코스에 담을 수 있는 최대 장소 수 */

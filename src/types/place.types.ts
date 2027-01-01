@@ -9,18 +9,18 @@ export type Place = {
   /** 분류 (예: 소품샵, 카페) */
   category: string;
   name: string;
-  description: string;
-  /** 가까운 역 (예: 성수역) */
-  station: string;
-  /** 역에서 걸어서 걸리는 시간 (분) */
-  walkMinutes: number;
+  /** 한 줄 소개. 모르면 null */
+  description: string | null;
+  /** 가장 가까운 역 (예: 성수역)과 걸어서 걸리는 시간 (분). 모르면 null */
+  nearestStation: { name: string; walkMinutes: number } | null;
   /** 도로명 주소. 없으면 상세에서 주소 줄이 빠짐 */
   address?: string;
-  /** 영업시간 (예: 11:00 - 20:00) */
-  hours: string;
-  /** 1인 가격 (원) */
-  price: number;
-  indoor: boolean;
+  /** 영업시간 (예: 11:00 - 20:00). 모르면 null */
+  hours: string | null;
+  /** 1인 가격 (원). 모르면 null */
+  price: number | null;
+  /** 실내인지. 모르면 null */
+  indoor: boolean | null;
   /** 사진 위 "취향 추천" 배지 */
   recommended?: boolean;
 };

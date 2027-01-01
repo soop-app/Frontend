@@ -15,10 +15,10 @@ type CoursePlaceItemProps = {
   /** 분류 (예: 소품샵) */
   category: string;
   name: string;
-  /** 가까운 역에서의 거리 (예: 성수역 · 도보 6분) */
-  distance: string;
-  /** 1인 가격 (원) */
-  price: number;
+  /** 가까운 역에서의 거리 (예: 성수역 · 도보 6분). null이면 줄이 빠짐 */
+  distance: string | null;
+  /** 1인 가격 (원). null이면 "가격 미확인" */
+  price: number | null;
   /** true면 "필수 장소", false면 "필수로 고정" */
   pinned?: boolean;
   onTogglePin?: () => void;
@@ -64,10 +64,16 @@ export function CoursePlaceItem({
         <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
           {name}
         </Text>
-        <Text style={styles.distance} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-          {distance}
-        </Text>
-        <Text style={styles.price}>{formatPrice(price)}원</Text>
+        {!!distance && (
+          <Text style={styles.distance} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            {distance}
+          </Text>
+        )}
+        {price === null ? (
+          <Text style={styles.priceUnknown}>가격 미확인</Text>
+        ) : (
+          <Text style={styles.price}>{formatPrice(price)}원</Text>
+        )}
       </View>
 
       <View style={styles.actions}>
@@ -125,6 +131,7 @@ const styles = StyleSheet.create({
   name: { ...TYPOGRAPHY.b01.bold, color: COLORS.text.primary },
   distance: { ...TYPOGRAPHY.cap01.regular, color: COLORS.text.muted },
   price: { ...TYPOGRAPHY.b05.bold, color: COLORS.text.primary },
+  priceUnknown: { ...TYPOGRAPHY.b05.medium, color: COLORS.text.muted },
   actions: { alignItems: 'flex-end', gap: SPACE[24] },
   trash: { width: 17, height: 17 },
 });

@@ -14,11 +14,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/common';
-import { formatPrice } from '@/components/common/PlaceCard';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
-import type { Place } from '@/types/place';
+import type { Place } from '@/types/place.types';
 import { openMap } from '@/utils/openMap';
+import { getPriceLabel, getStationLabel } from '@/utils/placeInfo';
 
 type PlaceDetailSheetProps = {
   place: Place;
@@ -55,6 +55,8 @@ export function PlaceDetailSheet({ place, added, onToggleAdd, onClose }: PlaceDe
     },
   });
 
+  const stationLabel = getStationLabel(place);
+  const location = stationLabel ?? place.address;
   const dimOpacity = offsetY.interpolate({ inputRange: [0, height], outputRange: [0.49, 0], extrapolate: 'clamp' });
 
   return (
@@ -91,19 +93,22 @@ export function PlaceDetailSheet({ place, added, onToggleAdd, onClose }: PlaceDe
           <Text accessibilityRole="header" style={styles.name}>
             {place.name}
           </Text>
-          <Text style={styles.description}>{place.description}</Text>
+          {!!place.description && <Text style={styles.description}>{place.description}</Text>}
 
           <View style={styles.rows}>
-            <InfoRow
-              icon={require('@/assets/icons/info-pin.svg')}
-              label={`${place.station} 도보 ${place.walkMinutes}분`}
-              value={place.address}
-            />
-            <InfoRow icon={require('@/assets/icons/info-clock.svg')} label="영업시간" value={place.hours} />
+            {/* 가까운 역을 모르면 주소만 */}
+            {location !== undefined && (
+              <InfoRow
+                icon={require('@/assets/icons/info-pin.svg')}
+                label={location}
+                value={stationLabel ? place.address : undefined}
+              />
+            )}
+            <InfoRow icon={require('@/assets/icons/info-clock.svg')} label="영업시간" value={place.hours ?? '영업시간 미확인'} />
             <InfoRow
               icon={require('@/assets/icons/info-heart.svg')}
               label="1인 예상 비용"
-              value={`${formatPrice(place.price)}원`}
+              value={getPriceLabel(place.price)}
             />
           </View>
 

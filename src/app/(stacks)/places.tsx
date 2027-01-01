@@ -12,7 +12,8 @@ import { RADIUS } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { MAX_PLACES, useCourse } from '@/contexts/CourseContext';
 import { PLACES } from '@/mocks/places';
-import type { Place } from '@/types/place';
+import type { Place } from '@/types/place.types';
+import { getStationLabel } from '@/utils/placeInfo';
 import { toggleOption } from '@/utils/toggleOption';
 
 /** 홈의 검색 조건. 전체 보기로 들어오면 비어 있음 */
@@ -44,8 +45,14 @@ const matches = (place: Place, filters: string[]) => {
 };
 
 const sortPlaces = (places: Place[], sort: Sort) => {
-  if (sort === 'near') return [...places].sort((a, b) => a.walkMinutes - b.walkMinutes);
-  if (sort === 'price') return [...places].sort((a, b) => a.price - b.price);
+  // 거리나 가격을 모르는 장소는 맨 뒤로
+  const last = Number.MAX_SAFE_INTEGER;
+  if (sort === 'near') {
+    return [...places].sort(
+      (a, b) => (a.nearestStation?.walkMinutes ?? last) - (b.nearestStation?.walkMinutes ?? last),
+    );
+  }
+  if (sort === 'price') return [...places].sort((a, b) => (a.price ?? last) - (b.price ?? last));
   return places;
 };
 
@@ -160,7 +167,7 @@ export default function PlacesScreen() {
             category={item.category}
             name={item.name}
             description={item.description}
-            distance={`${item.station} 도보 ${item.walkMinutes}분`}
+            distance={getStationLabel(item)}
             hours={item.hours}
             price={item.price}
             recommended={item.recommended}

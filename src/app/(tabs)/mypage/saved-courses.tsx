@@ -7,7 +7,7 @@ import { Header, SavedCourseCard, SectionTitle } from '@/components/common';
 import { COLORS } from '@/constants/colors';
 import { SPACE } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
-import { SAVED_COURSES } from '@/mocks/mypage';
+import { SAVED_COURSES } from '@/mocks/savedCourses';
 
 // 피그마 05-6. 마이페이지 · 저장한 데이트 코스
 export default function SavedCoursesScreen() {

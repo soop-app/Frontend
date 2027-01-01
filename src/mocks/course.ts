@@ -1,5 +1,5 @@
-import type { CourseConditions, RouteStop } from '@/types/course';
-import type { Place } from '@/types/place';
+import type { CourseConditions, RouteStop } from '@/types/course.types';
+import type { Place } from '@/types/place.types';
 
 // 서버 연결 전까지 쓰는 내 코스 예시 데이터 (피그마 04-1 · 04-2와 같은 내용)
 // TODO: API 연결 후 삭제
@@ -25,5 +25,5 @@ export const buildSampleRoute = (places: Place[], start: number): RouteStop[] =>
     place,
     arrival: start + 60 + index * 120,
     stayMinutes: STAY_MINUTES[place.category] ?? 60,
-    moveMinutes: index === 0 ? place.walkMinutes : 12,
+    moveMinutes: index === 0 ? (place.nearestStation?.walkMinutes ?? 12) : 12,
   }));

@@ -1,4 +1,4 @@
-import type { CourseConditions } from '@/types/course';
+import type { CourseConditions } from '@/types/course.types';
 
 import { formatTime } from './formatTime';
 

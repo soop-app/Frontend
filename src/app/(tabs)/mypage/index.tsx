@@ -12,7 +12,7 @@ import { SPACE } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { useLogout, useMe } from '@/hooks/useMe';
 import { useTaste } from '@/hooks/useTaste';
-import { SAVED_COURSES } from '@/mocks/mypage';
+import { SAVED_COURSES } from '@/mocks/savedCourses';
 import { useAuthStore } from '@/store/authStore';
 import { toTasteAnswers } from '@/types/taste.mappers';
 
