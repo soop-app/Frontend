@@ -14,7 +14,6 @@ export const SAMPLE_CONDITIONS: CourseConditions = {
   transport: 'walk',
 };
 
-export const SAMPLE_DEPARTURE = '성수역 3번 출구';
 
 const STAY_MINUTES: Record<string, number> = { 소품샵: 40, 카페: 70, 식당: 80 };
 

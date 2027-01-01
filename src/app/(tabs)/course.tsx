@@ -4,23 +4,25 @@ import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AddPlaceButton, Button, CoursePlaceItem, Header, PlaceInput, SectionTitle, Toast } from '@/components/common';
+import { AddPlaceButton, Button, CoursePlaceItem, Header, SectionTitle, Toast } from '@/components/common';
 import { BudgetSummary } from '@/components/course/BudgetSummary';
+import { DepartureSearch } from '@/components/course/DepartureSearch';
 import { PlacesStatus } from '@/components/places/PlacesStatus';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { useCourse } from '@/contexts/CourseContext';
-import { useCart, usePinCartItem, useRemoveFromCart, useReorderCart } from '@/hooks/useCart';
+import { useCart, usePinCartItem, useRemoveFromCart, useReorderCart, useSaveCartSettings } from '@/hooks/useCart';
 import { toPlacesParams } from '@/utils/courseConditions';
 import { getStationLabel, sumPrices } from '@/utils/placeInfo';
 
 // 피그마 04-1. 내 코스 · 담은 장소 및 순서 편집
 export default function CourseScreen() {
-  const { conditions, departure, setDeparture } = useCourse();
+  const { conditions } = useCourse();
   const cart = useCart();
   const { mutate: remove } = useRemoveFromCart();
   const { mutate: pin } = usePinCartItem();
   const { mutate: reorder } = useReorderCart();
+  const { mutate: saveSettings } = useSaveCartSettings();
   const [toast, setToast] = useState<string | null>(null);
   const hideToast = useCallback(() => setToast(null), []);
   const onError = (error: Error) => setToast(error.message);
@@ -95,12 +97,9 @@ export default function CourseScreen() {
             코스 설정
           </Text>
           <Text style={styles.departureLabel}>출발 위치</Text>
-          <PlaceInput
-            accessibilityLabel="출발 위치"
-            placeholder="출발할 곳을 입력해 주세요"
-            returnKeyType="done"
-            value={departure}
-            onChangeText={setDeparture}
+          <DepartureSearch
+            value={settings?.start?.name}
+            onSelect={(start) => saveSettings({ start }, { onError })}
             style={styles.departure}
           />
           <View style={styles.transport}>
@@ -122,7 +121,7 @@ export default function CourseScreen() {
             icon={require('@/assets/icons/route.svg')}
             label="최적 경로 만들기"
             disabled={items.length === 0}
-            onPress={() => router.push('/course-result')}
+            onPress={() => (settings?.start ? router.push('/course-result') : setToast('출발 위치를 먼저 정해 주세요'))}
             style={styles.routeButton}
           />
           <Text style={styles.routeGuide}>영업시간과 이동 거리를 고려해 최적 순서로 정리해드려요.</Text>
@@ -154,7 +153,8 @@ const styles = StyleSheet.create({
   toast: { position: 'absolute', bottom: 24 },
   addButton: { marginTop: 24, marginHorizontal: 28 },
   settings: {
-    height: 416,
+    minHeight: 416, // 출발 위치 검색 결과가 나오면 늘어남
+    paddingBottom: 16,
     marginTop: 24,
     marginLeft: 17,
     marginRight: 19,

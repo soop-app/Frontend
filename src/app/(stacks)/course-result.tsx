@@ -36,7 +36,7 @@ const goBack = () => (router.canGoBack() ? router.back() : router.replace('/cour
 // 피그마 04-2. 내 코스 · 완성된 데이트 코스
 export default function CourseResultScreen() {
   const insets = useSafeAreaInsets();
-  const { conditions, departure } = useCourse();
+  const { conditions } = useCourse();
   const { data: cart } = useCart();
   const places = cart?.items.map(({ place }) => place) ?? [];
   const { mutate: remove } = useRemoveFromCart();
@@ -125,7 +125,7 @@ export default function CourseResultScreen() {
           </Pressable>
         </View>
         <RouteTimeline
-          departure={departure}
+          departure={cart?.settings.start?.name ?? ''}
           start={conditions.start}
           stops={stops}
           transport={cart?.settings.transport ?? conditions.transport}
