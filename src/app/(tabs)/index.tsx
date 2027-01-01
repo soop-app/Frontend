@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { TextButton } from '@/components/common';
+import { TextButton, Toast } from '@/components/common';
 import { RecentCourseCard } from '@/components/home/RecentCourseCard';
 import { RecommendedPlaceCard } from '@/components/home/RecommendedPlaceCard';
 import { PlacesStatus } from '@/components/places/PlacesStatus';
@@ -24,19 +24,29 @@ export default function HomeScreen() {
   const setConditions = useConditionsStore((state) => state.setConditions);
   const [openField, setOpenField] = useState<SearchField | null>(null);
 
-  const { mutate: saveSettings } = useSaveCartSettings();
+  const { mutate: saveSettings, isPending: saving } = useSaveCartSettings();
+  const [toast, setToast] = useState<string | null>(null);
+  const hideToast = useCallback(() => setToast(null), []);
   const recommended = useRecommendedPlaces({ date: toDateString(new Date()), limit: 10 });
 
   const search = ({ keyword, region, date, start, end, budget, transport, filters }: SearchConditions) => {
+    if (saving) return; // 두 번 눌러도 화면을 한 번만 엶
     const conditions = { region, date: toDateString(date), start, end, budget, transport };
-    setConditions(conditions);
-    // 내 코스 화면과 최적 경로에서 쓰는 설정
+    // 내 코스 화면과 최적 경로에서 쓰는 설정. 저장하지 못하면 예전 예산이 남으므로 넘어가지 않고 알림
     const { min, max } = BUDGETS.find(({ label }) => label === budget)!;
-    saveSettings({ transport, budgetMin: min, budgetMax: max });
-    router.push({
-      pathname: '/places',
-      params: { ...toPlacesParams(conditions), q: keyword.trim(), filters: filters.join(',') },
-    });
+    saveSettings(
+      { transport, budgetMin: min, budgetMax: max },
+      {
+        onSuccess: () => {
+          setConditions(conditions);
+          router.push({
+            pathname: '/places',
+            params: { ...toPlacesParams(conditions), q: keyword.trim(), filters: filters.join(',') },
+          });
+        },
+        onError: (error) => setToast(error.message),
+      },
+    );
   };
 
   return (
@@ -108,12 +118,14 @@ export default function HomeScreen() {
           />
         )}
       </ScrollView>
+      {toast !== null && <Toast message={toast} onHide={hideToast} style={styles.toast} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.surface.canvas },
+  toast: { position: 'absolute', bottom: 24 },
   content: { paddingTop: 28, paddingBottom: 24 },
   header: { marginLeft: 22, marginRight: 16, flexDirection: 'row' },
   greeting: { flex: 1 },
