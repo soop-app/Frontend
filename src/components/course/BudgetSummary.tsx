@@ -6,18 +6,18 @@ import { RADIUS } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
 
 type BudgetSummaryProps = {
-  /** 담은 장소의 가격 합계 (원) */
+  /** 담은 장소의 2인 가격 합계 (원) */
   total: number;
   /** 가격을 몰라서 합계에서 빠진 장소 수 */
   unknownCount?: number;
-  /** 설정한 예산 (원). 없으면 금액만 보임 */
-  budget?: number;
+  /** 설정한 2인 예산 (원). null이면 제한 없음 */
+  budget: number | null;
   style?: StyleProp<ViewStyle>;
 };
 
 // 피그마 04-1 · 예산 요약 카드
 export function BudgetSummary({ total, unknownCount = 0, budget, style }: BudgetSummaryProps) {
-  const left = budget === undefined ? 0 : budget - total;
+  const left = budget === null ? 0 : budget - total;
 
   return (
     <View style={[styles.card, style]}>
@@ -26,7 +26,7 @@ export function BudgetSummary({ total, unknownCount = 0, budget, style }: Budget
         <Text style={styles.total}>{formatPrice(total)}원</Text>
       </View>
       <Text style={styles.left}>
-        {budget === undefined
+        {budget === null
           ? '설정 예산 제한 없음'
           : `설정 예산 ${formatPrice(budget)}원 · ${formatPrice(Math.abs(left))}원 ${left < 0 ? '초과' : '여유'}`}
         {unknownCount > 0 && ` · ${unknownCount}곳 가격 미확인`}

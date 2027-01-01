@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +13,8 @@ import { PlaceDetailSheet } from '@/components/places/PlaceDetailSheet';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { useCourse } from '@/contexts/CourseContext';
+import { useCart, useRemoveFromCart } from '@/hooks/useCart';
+import { usePlace } from '@/hooks/usePlaces';
 import { buildSampleRoute } from '@/mocks/course';
 import type { Place } from '@/types/place.types';
 import { formatDate } from '@/utils/formatDate';
@@ -34,10 +36,15 @@ const goBack = () => (router.canGoBack() ? router.back() : router.replace('/cour
 // 피그마 04-2. 내 코스 · 완성된 데이트 코스
 export default function CourseResultScreen() {
   const insets = useSafeAreaInsets();
-  const { conditions, departure, places, togglePlace } = useCourse();
+  const { conditions, departure } = useCourse();
+  const { data: cart } = useCart();
+  const places = cart?.items.map(({ place }) => place) ?? [];
+  const { mutate: remove } = useRemoveFromCart();
   const [detail, setDetail] = useState<Place | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const hideToast = useCallback(() => setToast(null), []);
+  const hideToast = () => setToast(null); // React Compiler가 기억해 줌
+  // 장바구니에는 소개 · 영업시간이 없어서 상세를 받아 채움
+  const { data: loadedDetail } = usePlace(detail?.id, conditions.date);
   const showNotReady = () => setToast('준비 중인 메뉴에요');
 
   // TODO: 최적 경로 API 연결
@@ -49,7 +56,7 @@ export default function CourseResultScreen() {
 
   const removeFromCourse = (place: Place) => {
     setDetail(null);
-    togglePlace(place);
+    remove(place.id, { onError: (error) => setToast(error.message) });
     if (places.length === 1) goBack();
   };
 
@@ -121,7 +128,7 @@ export default function CourseResultScreen() {
           departure={departure}
           start={conditions.start}
           stops={stops}
-          transport={conditions.transport}
+          transport={cart?.settings.transport ?? conditions.transport}
           onPressMenu={setDetail}
           style={styles.timeline}
         />
@@ -151,7 +158,7 @@ export default function CourseResultScreen() {
       {detail && (
         <PlaceDetailSheet
           key={detail.id}
-          place={detail}
+          place={loadedDetail ?? detail}
           added
           onToggleAdd={() => removeFromCourse(detail)}
           onClose={() => setDetail(null)}

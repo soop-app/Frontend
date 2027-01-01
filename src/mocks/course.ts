@@ -15,7 +15,6 @@ export const SAMPLE_CONDITIONS: CourseConditions = {
 };
 
 export const SAMPLE_DEPARTURE = '성수역 3번 출구';
-export const SAMPLE_PINNED_IDS = ['cafe-poze'];
 
 const STAY_MINUTES: Record<string, number> = { 소품샵: 40, 카페: 70, 식당: 80 };
 

@@ -12,6 +12,7 @@ import {
   type SelectOption,
   type Transport,
 } from '@/components/common';
+import { BUDGETS } from '@/constants/budgets';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { useRegions } from '@/hooks/usePlaces';
@@ -41,7 +42,7 @@ type SearchCardProps = {
 const toOptions = (labels: string[]): SelectOption<string>[] => labels.map((label) => ({ value: label, label }));
 // 서버에서 지역 목록을 받기 전이나 받지 못했을 때
 const DEFAULT_REGIONS = ['성수동', '홍대', '강남'];
-const BUDGETS = toOptions(['3만원 이하', '3~5만원', '5~8만원', '8~10만원', '10만원 이상']);
+const BUDGET_OPTIONS = toOptions(BUDGETS.map(({ label }) => label));
 const FILTERS = ['식당', '카페', '전시', '영화', '체험', '실내'];
 
 // 780 → 오후 01:00
@@ -250,7 +251,7 @@ export function SearchCard({ open, onOpenChange, onSearch, style }: SearchCardPr
               )}
               {open === 'budget' && (
                 <SelectList
-                  options={BUDGETS}
+                  options={BUDGET_OPTIONS}
                   value={budget}
                   onSelect={(value) => {
                     setBudget(value);
