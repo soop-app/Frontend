@@ -10,9 +10,13 @@ import { ToggleSwitch } from '@/components/mypage/ToggleSwitch';
 import { COLORS } from '@/constants/colors';
 import { SPACE } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
+import { useLogout, useMe } from '@/hooks/useMe';
 import { useTaste } from '@/hooks/useTaste';
-import { PROFILE, SAVED_COURSES } from '@/mocks/mypage';
+import { SAVED_COURSES } from '@/mocks/mypage';
+import { useAuthStore } from '@/store/authStore';
 import { toTasteAnswers } from '@/types/taste.mappers';
+
+const PROVIDER_LABEL = { kakao: '카카오', google: 'Google', apple: 'Apple' };
 
 // 피그마 05-1. 마이페이지 · 기본
 export default function MyPageScreen() {
@@ -23,8 +27,21 @@ export default function MyPageScreen() {
   const [toastVisible, setToastVisible] = useState(false);
   const hideToast = useCallback(() => setToastVisible(false), []);
 
-  // TODO: 프로필 수정 · 지난 데이트 기록 화면과 로그아웃을 만들면 각각 연결. 그전까지는 준비 중 알림
+  // TODO: 프로필 수정 · 지난 데이트 기록 화면을 만들면 각각 연결. 그전까지는 준비 중 알림
   const showPreparing = () => setToastVisible(true);
+
+  const loggedIn = useAuthStore((state) => state.token !== null);
+  const { data: me } = useMe();
+  // 이름은 사용자가 동의하지 않으면 없음
+  const name = me?.nickname ?? (loggedIn ? '회원' : '게스트');
+  const { mutate: logout } = useLogout();
+  const logoutAndLeave = () =>
+    logout(undefined, {
+      onSettled: () => {
+        if (router.canDismiss()) router.dismissAll();
+        router.replace('/login');
+      },
+    });
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
@@ -32,17 +49,19 @@ export default function MyPageScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={[styles.card, styles.profile]}>
           <View style={styles.avatar}>
-            <Text style={styles.initial}>{PROFILE.name.charAt(0)}</Text>
+            <Text style={styles.initial}>{name.charAt(0)}</Text>
           </View>
           <View style={styles.profileTexts}>
             <Text style={styles.name} numberOfLines={1}>
-              {PROFILE.name} 님
+              {name} 님
             </Text>
-            <Text style={styles.email} numberOfLines={1}>
-              {PROFILE.email}
-            </Text>
+            {me?.email && (
+              <Text style={styles.email} numberOfLines={1}>
+                {me.email}
+              </Text>
+            )}
             <Text style={styles.loginMethod} numberOfLines={1}>
-              {PROFILE.loginMethod}
+              {me ? `${PROVIDER_LABEL[me.provider]} 계정으로 로그인` : loggedIn ? '' : '로그인 전이에요'}
             </Text>
           </View>
           <SmallButton label="수정" accessibilityLabel="프로필 수정" onPress={showPreparing} />
@@ -99,7 +118,7 @@ export default function MyPageScreen() {
               icon={require('@/assets/icons/menu-logout.svg')}
               iconSize={18}
               label="로그아웃"
-              onPress={showPreparing}
+              onPress={logoutAndLeave}
             />
           </View>
         </View>
