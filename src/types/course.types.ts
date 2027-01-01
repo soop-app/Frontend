@@ -5,7 +5,7 @@ import type { Place } from './place.types';
 /** 홈에서 고른 데이트 조건 */
 export type CourseConditions = {
   region: string;
-  /** 예: 11월 14일 */
+  /** YYYY-MM-DD */
   date: string;
   /** 자정부터 지난 분 (예: 오후 1시 = 780) */
   start: number;

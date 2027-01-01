@@ -6,12 +6,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TextButton } from '@/components/common';
 import { RecentCourseCard } from '@/components/home/RecentCourseCard';
 import { RecommendedPlaceCard } from '@/components/home/RecommendedPlaceCard';
+import { PlacesStatus } from '@/components/places/PlacesStatus';
 import { SearchCard, type SearchConditions, type SearchField } from '@/components/home/SearchCard';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { useCourse } from '@/contexts/CourseContext';
-import { RECENT_COURSE, RECOMMENDED_PLACES, USER } from '@/mocks/home';
+import { useRecommendedPlaces } from '@/hooks/usePlaces';
+import { RECENT_COURSE, USER } from '@/mocks/home';
 import { toPlacesParams } from '@/utils/courseConditions';
+import { toDateString } from '@/utils/formatDate';
 
 // 피그마 02. 홈 (02-1 ~ 02-8)
 export default function HomeScreen() {
@@ -19,11 +22,15 @@ export default function HomeScreen() {
   const { setConditions } = useCourse();
   const [openField, setOpenField] = useState<SearchField | null>(null);
 
-  // TODO: 장소 검색 API를 연결하면 검색어 · 이동 수단도 함께 넘김
-  const search = ({ region, date, start, end, budget, transport, filters }: SearchConditions) => {
-    const conditions = { region, date: `${date.getMonth() + 1}월 ${date.getDate()}일`, start, end, budget, transport };
+  const recommended = useRecommendedPlaces({ date: toDateString(new Date()), limit: 10 });
+
+  const search = ({ keyword, region, date, start, end, budget, transport, filters }: SearchConditions) => {
+    const conditions = { region, date: toDateString(date), start, end, budget, transport };
     setConditions(conditions);
-    router.push({ pathname: '/places', params: { ...toPlacesParams(conditions), filters: filters.join(',') } });
+    router.push({
+      pathname: '/places',
+      params: { ...toPlacesParams(conditions), q: keyword.trim(), filters: filters.join(',') },
+    });
   };
 
   return (
@@ -62,16 +69,26 @@ export default function HomeScreen() {
           </View>
           <TextButton variant="more" onPress={() => router.push('/places')} style={styles.more} />
         </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.places}
-          contentContainerStyle={styles.placesContent}
-        >
-          {RECOMMENDED_PLACES.map(({ id, ...place }) => (
-            <RecommendedPlaceCard key={id} {...place} />
-          ))}
-        </ScrollView>
+        {recommended.data?.length ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.places}
+            contentContainerStyle={styles.placesContent}
+          >
+            {recommended.data.map((place) => (
+              <RecommendedPlaceCard key={place.id} place={place} />
+            ))}
+          </ScrollView>
+        ) : (
+          <PlacesStatus
+            loading={recommended.isFetching}
+            error={recommended.error?.message}
+            onRetry={recommended.refetch}
+            emptyMessage="아직 추천할 장소가 없어요"
+            style={styles.placesStatus}
+          />
+        )}
 
         {/* TODO: 코스 저장 API가 생기면 저장한 코스를 04-2 화면으로 열기 */}
         <RecentCourseCard {...RECENT_COURSE} style={styles.recentCourse} />
@@ -113,6 +130,7 @@ const styles = StyleSheet.create({
   sectionTitle: { ...TYPOGRAPHY.h07.extraBold, lineHeight: 29, marginTop: 13, color: COLORS.text.primary },
   more: { alignSelf: 'flex-end', marginBottom: 2 },
   places: { marginTop: 20 },
+  placesStatus: { height: 235, marginTop: 20 }, // 추천 카드와 같은 높이
   placesContent: { paddingHorizontal: 22, gap: 12 },
   recentCourse: { marginTop: 23, marginHorizontal: 22 },
 });

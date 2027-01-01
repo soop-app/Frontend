@@ -22,6 +22,8 @@ import { getPriceLabel, getStationLabel } from '@/utils/placeInfo';
 
 type PlaceDetailSheetProps = {
   place: Place;
+  /** 최신 정보를 받지 못했을 때의 안내 (예: 장소 정보가 만료됐어요. 다시 검색해 주세요.) */
+  notice?: string;
   added: boolean;
   onToggleAdd: () => void;
   /** 내려가는 움직임이 끝난 뒤 호출. 여기서 시트를 없애면 됨 */
@@ -29,7 +31,7 @@ type PlaceDetailSheetProps = {
 };
 
 // 피그마 03-2. 장소 상세 · 바텀 시트
-export function PlaceDetailSheet({ place, added, onToggleAdd, onClose }: PlaceDetailSheetProps) {
+export function PlaceDetailSheet({ place, notice, added, onToggleAdd, onClose }: PlaceDetailSheetProps) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [offsetY] = useState(() => new Animated.Value(height));
@@ -94,6 +96,11 @@ export function PlaceDetailSheet({ place, added, onToggleAdd, onClose }: PlaceDe
             {place.name}
           </Text>
           {!!place.description && <Text style={styles.description}>{place.description}</Text>}
+          {notice !== undefined && (
+            <Text accessibilityRole="alert" style={styles.notice}>
+              {notice}
+            </Text>
+          )}
 
           <View style={styles.rows}>
             {/* 가까운 역을 모르면 주소만 */}
@@ -186,6 +193,7 @@ const styles = StyleSheet.create({
   category: { ...TYPOGRAPHY.cap01.medium, lineHeight: 14, color: COLORS.brand.primary },
   name: { ...TYPOGRAPHY.h04.extraBold, lineHeight: 35, marginTop: 10, color: COLORS.text.primary },
   description: { ...TYPOGRAPHY.b05.regular, lineHeight: 15, marginTop: 8, color: COLORS.text.muted },
+  notice: { ...TYPOGRAPHY.cap01.medium, marginTop: 8, color: COLORS.brand.strong },
   rows: { marginTop: 21 },
   row: {
     height: 61,

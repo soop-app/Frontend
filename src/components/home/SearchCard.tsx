@@ -14,6 +14,7 @@ import {
 } from '@/components/common';
 import { COLORS } from '@/constants/colors';
 import { TYPOGRAPHY } from '@/constants/typography';
+import { useRegions } from '@/hooks/usePlaces';
 
 export type SearchField = 'region' | 'date' | 'start' | 'end' | 'budget';
 
@@ -38,7 +39,8 @@ type SearchCardProps = {
 };
 
 const toOptions = (labels: string[]): SelectOption<string>[] => labels.map((label) => ({ value: label, label }));
-const REGIONS = toOptions(['성수동', '홍대', '강남']);
+// 서버에서 지역 목록을 받기 전이나 받지 못했을 때
+const DEFAULT_REGIONS = ['성수동', '홍대', '강남'];
 const BUDGETS = toOptions(['3만원 이하', '3~5만원', '5~8만원', '8~10만원', '10만원 이상']);
 const FILTERS = ['식당', '카페', '전시', '영화', '체험', '실내'];
 
@@ -58,6 +60,7 @@ const START_TIMES = TIMES.slice(0, -1); // 마지막 시간은 종료 시간으�
 
 // 피그마 02 홈 · 데이트 검색 카드 (02-1 ~ 02-8)
 export function SearchCard({ open, onOpenChange, onSearch, style }: SearchCardProps) {
+  const { data: regions = DEFAULT_REGIONS } = useRegions();
   const [keyword, setKeyword] = useState('');
   const [region, setRegion] = useState<string>();
   const [date, setDate] = useState(() => new Date());
@@ -95,6 +98,7 @@ export function SearchCard({ open, onOpenChange, onSearch, style }: SearchCardPr
           onChangeText={setKeyword}
           placeholder="지역이나 가고 싶은 장소 검색"
           placeholderTextColor={COLORS.text.placeholder}
+          maxLength={50} // 서버가 받는 최대 길이
           returnKeyType="search"
           style={styles.searchInput}
         />
@@ -206,7 +210,7 @@ export function SearchCard({ open, onOpenChange, onSearch, style }: SearchCardPr
             <View style={open === 'region' || open === 'start' ? styles.left : open === 'end' ? styles.right : styles.full}>
               {open === 'region' && (
                 <SelectList
-                  options={REGIONS}
+                  options={toOptions(regions)}
                   value={region}
                   onSelect={(value) => {
                     setRegion(value);

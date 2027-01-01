@@ -15,6 +15,7 @@ import { TYPOGRAPHY } from '@/constants/typography';
 import { useCourse } from '@/contexts/CourseContext';
 import { buildSampleRoute } from '@/mocks/course';
 import type { Place } from '@/types/place.types';
+import { formatDate } from '@/utils/formatDate';
 import { openMap } from '@/utils/openMap';
 import { sumPrices } from '@/utils/placeInfo';
 
@@ -77,7 +78,7 @@ export default function CourseResultScreen() {
             <Text style={styles.bannerAccent}>완성!</Text>
           </Text>
           <Text style={styles.bannerDate}>
-            {conditions.date} · {conditions.region} · {places.length}곳
+            {formatDate(conditions.date)} · {conditions.region} · {places.length}곳
           </Text>
           <View style={styles.stats}>
             <Stat label="총 소요시간" value={formatDuration(staying + moving)} style={styles.firstStat} />
