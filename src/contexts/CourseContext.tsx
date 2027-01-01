@@ -1,7 +1,7 @@
 import { createContext, use, useState, type ReactNode } from 'react';
 
 import { SAMPLE_CONDITIONS, SAMPLE_DEPARTURE, SAMPLE_PINNED_IDS } from '@/mocks/course';
-import { ADDED_PLACE_IDS, PLACES } from '@/mocks/places';
+import { SAMPLE_COURSE_PLACES } from '@/mocks/places';
 import type { CourseConditions } from '@/types/course.types';
 import type { Place } from '@/types/place.types';
 import { toggleOption } from '@/utils/toggleOption';
@@ -32,7 +32,7 @@ const CourseContext = createContext<Course | null>(null);
 export function CourseProvider({ children }: { children: ReactNode }) {
   const [conditions, setConditions] = useState(SAMPLE_CONDITIONS);
   const [departure, setDeparture] = useState(SAMPLE_DEPARTURE);
-  const [places, setPlaces] = useState(() => PLACES.filter(({ id }) => ADDED_PLACE_IDS.includes(id)));
+  const [places, setPlaces] = useState(SAMPLE_COURSE_PLACES);
   const [pinnedIds, setPinnedIds] = useState(SAMPLE_PINNED_IDS);
 
   const togglePlace = (place: Place) => {

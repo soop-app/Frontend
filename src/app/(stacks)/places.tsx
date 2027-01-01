@@ -7,22 +7,30 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Chip, Header, PlaceCard, SectionTitle, Toast } from '@/components/common';
 import { CourseSummaryBar } from '@/components/places/CourseSummaryBar';
 import { PlaceDetailSheet } from '@/components/places/PlaceDetailSheet';
+import { PlacesStatus } from '@/components/places/PlacesStatus';
 import { COLORS } from '@/constants/colors';
 import { RADIUS } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
 import { MAX_PLACES, useCourse } from '@/contexts/CourseContext';
-import { PLACES } from '@/mocks/places';
+import { usePlace, useRecommendedPlaces, useSearchPlaces } from '@/hooks/usePlaces';
 import type { Place } from '@/types/place.types';
+import { formatDate, toDateString } from '@/utils/formatDate';
 import { getStationLabel } from '@/utils/placeInfo';
 import { toggleOption } from '@/utils/toggleOption';
 
-/** 홈의 검색 조건. 전체 보기로 들어오면 비어 있음 */
+/** 홈의 검색 조건. 전체 보기로 들어오면 비어 있고, 취향 맞춤 장소를 보여줌 */
 export type PlacesParams = {
   region?: string;
-  /** 검색 조건 요약 (예: 11월 14일, 13:00 - 19:00, 5~8만원) */
+  /** YYYY-MM-DD */
   date?: string;
-  time?: string;
+  /** HH:mm */
+  startTime?: string;
+  endTime?: string;
+  /** 예: 5~8만원 */
   budget?: string;
+  transport?: 'walk' | 'car';
+  /** 검색어 */
+  q?: string;
   /** 쉼표로 이은 상세 필터 (예: 카페,전시) */
   filters?: string;
 };
@@ -41,7 +49,7 @@ type Sort = (typeof SORTS)[number]['key'];
 const matches = (place: Place, filters: string[]) => {
   const categories = filters.filter((filter) => filter !== INDOOR);
   if (filters.includes(INDOOR) && !place.indoor) return false;
-  return categories.length === 0 || categories.includes(place.category);
+  return categories.length === 0 || categories.includes(place.mainCategory);
 };
 
 const sortPlaces = (places: Place[], sort: Sort) => {
@@ -56,12 +64,19 @@ const sortPlaces = (places: Place[], sort: Sort) => {
   return places;
 };
 
+// 취향 일치율이 이 값 이상이면 취향 추천 배지를 붙임
+const RECOMMENDED_PERCENT = 50;
+// 서버가 한 번에 주는 최대 개수
+const LIMIT = 50;
+
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 // 피그마 03-1. 장소 탐색 · 검색 결과 (장소를 누르면 03-2 바텀 시트)
 export default function PlacesScreen() {
   const insets = useSafeAreaInsets();
-  const { region = '성수동', date, time, budget, filters: initialFilters } = useLocalSearchParams<PlacesParams>();
+  const params = useLocalSearchParams<PlacesParams>();
+  const { region, startTime, endTime, budget, transport = 'walk', q, filters: initialFilters } = params;
+  const date = params.date ?? toDateString(new Date());
   const [filters, setFilters] = useState<string[]>(() => initialFilters?.split(',').filter(Boolean) ?? []);
   const [sort, setSort] = useState<Sort>('recommended');
   const { places: addedPlaces, togglePlace } = useCourse();
@@ -70,13 +85,21 @@ export default function PlacesScreen() {
   const [toast, setToast] = useState<string | null>(null);
   const hideToast = useCallback(() => setToast(null), []);
 
-  // TODO: 장소 검색 API 연결
-  const results = PLACES.filter((place) => place.region === region);
+  // 분류 · 실내 필터와 정렬은 받아 둔 결과 안에서 처리해서 서버를 다시 부르지 않음
+  const searching = region !== undefined && startTime !== undefined && endTime !== undefined;
+  const search = useSearchPlaces(
+    searching ? { region, q: q || undefined, date, startTime, endTime, transport, limit: LIMIT } : null,
+  );
+  const recommended = useRecommendedPlaces({ date, limit: LIMIT }, !searching);
+  const query = searching ? search : recommended;
+  const results = query.data ?? [];
+  // 누른 장소를 먼저 보여주고, 상세를 받으면 바꿈
+  const { data: loadedDetail, error: detailError } = usePlace(detail?.id, date);
   const places = sortPlaces(
     results.filter((place) => matches(place, filters)),
     sort,
   );
-  const conditions = [date, time, budget].filter(Boolean);
+  const conditions = searching ? [q, formatDate(date), `${startTime} - ${endTime}`, budget].filter(Boolean) : [];
   const barBottom = Math.max(21, insets.bottom);
 
   const toggleAdd = (place: Place) => {
@@ -92,7 +115,7 @@ export default function PlacesScreen() {
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
       <Header
-        title={`${region} 데이트 장소`}
+        title={region ? `${region} 데이트 장소` : '추천 데이트 장소'}
         onBack={goBack}
         right={
           <Pressable accessibilityRole="button" accessibilityLabel="검색 조건 바꾸기" hitSlop={12} onPress={goBack}>
@@ -107,15 +130,23 @@ export default function PlacesScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: addedIds.length > 0 ? barBottom + 64 + 27 : barBottom }}
         ItemSeparatorComponent={Separator}
-        ListEmptyComponent={<Text style={styles.empty}>조건에 맞는 장소가 없어요</Text>}
+        ListEmptyComponent={
+          <PlacesStatus
+            loading={query.isFetching}
+            error={query.error?.message}
+            onRetry={query.refetch}
+            emptyMessage="조건에 맞는 장소가 없어요"
+            style={styles.status}
+          />
+        }
         ListHeaderComponent={
           <>
             <SectionTitle
               eyebrow="CURATED FOR YOU"
               title={
                 <>
-                  {`${region}에서 발견한\n`}
-                  <Text style={styles.titleCount}>{results.length}개의 데이트 장소</Text>
+                  {region ? `${region}에서 발견한\n` : '취향에 맞춰 발견한\n'}
+                  <Text style={styles.titleCount}>{query.data && `${results.length}개의 `}데이트 장소</Text>
                 </>
               }
               style={styles.title}
@@ -144,7 +175,7 @@ export default function PlacesScreen() {
               ))}
             </ScrollView>
             <View style={styles.listHeader}>
-              <Text style={styles.count}>장소 {places.length}개</Text>
+              <Text style={styles.count}>{query.data ? `장소 ${places.length}개` : '장소'}</Text>
               <View accessibilityRole="radiogroup" style={styles.sorts}>
                 {SORTS.map(({ key, label }) => (
                   <Pressable
@@ -170,7 +201,7 @@ export default function PlacesScreen() {
             distance={getStationLabel(item)}
             hours={item.hours}
             price={item.price}
-            recommended={item.recommended}
+            recommended={item.matchPercent !== null && item.matchPercent >= RECOMMENDED_PERCENT}
             added={addedIds.includes(item.id)}
             onToggleAdd={() => toggleAdd(item)}
             onPress={() => setDetail(item)}
@@ -196,7 +227,8 @@ export default function PlacesScreen() {
       {detail && (
         <PlaceDetailSheet
           key={detail.id}
-          place={detail}
+          place={loadedDetail ?? detail}
+          notice={detailError?.message}
           added={addedIds.includes(detail.id)}
           onToggleAdd={() => toggleAdd(detail)}
           onClose={() => setDetail(null)}
@@ -240,7 +272,7 @@ const styles = StyleSheet.create({
   sortSelected: { color: COLORS.brand.primary },
   card: { marginHorizontal: 18 },
   separator: { height: 14 },
-  empty: { ...TYPOGRAPHY.b04.regular, marginTop: 40, textAlign: 'center', color: COLORS.text.muted },
+  status: { marginTop: 40 },
   toast: { position: 'absolute' },
   courseBar: { position: 'absolute', left: 18, right: 18 },
 });

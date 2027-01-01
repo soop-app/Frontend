@@ -4,16 +4,19 @@ import { StyleSheet, Text, View } from 'react-native';
 import { COLORS } from '@/constants/colors';
 import { RADIUS } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
-import type { RecommendedPlace } from '@/mocks/home';
-import { getPriceLabel } from '@/utils/placeInfo';
+import type { Place } from '@/types/place.types';
+import { getPriceLabel, getStationLabel } from '@/utils/placeInfo';
 
 // 피그마 02 홈 · "취향에 딱 맞아요" 장소
-export function RecommendedPlaceCard({ image, badge, name, distance, price }: Omit<RecommendedPlace, 'id'>) {
+export function RecommendedPlaceCard({ place }: { place: Place }) {
+  const { image, name, price, category, matchPercent } = place;
+  const distance = getStationLabel(place, ' · ');
+
   return (
     <View style={styles.card}>
       <Image source={image} contentFit="cover" style={styles.photo} />
       <View style={styles.badge}>
-        <Text style={styles.badgeLabel}>{badge}</Text>
+        <Text style={styles.badgeLabel}>{matchPercent === null ? category : `취향 ${matchPercent}%`}</Text>
       </View>
       <Text style={styles.name} numberOfLines={1}>
         {name}

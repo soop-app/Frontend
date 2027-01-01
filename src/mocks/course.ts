@@ -7,7 +7,7 @@ import type { Place } from '@/types/place.types';
 /** 홈에서 검색하기 전의 데이트 조건 */
 export const SAMPLE_CONDITIONS: CourseConditions = {
   region: '성수동',
-  date: '11월 14일',
+  date: '2026-11-14',
   start: 780,
   end: 1140,
   budget: '5~8만원',
