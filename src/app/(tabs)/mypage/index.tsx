@@ -10,9 +10,9 @@ import { ToggleSwitch } from '@/components/mypage/ToggleSwitch';
 import { COLORS } from '@/constants/colors';
 import { SPACE } from '@/constants/spacing';
 import { TYPOGRAPHY } from '@/constants/typography';
+import { useSavedCourses } from '@/hooks/useCourses';
 import { useLogout, useMe } from '@/hooks/useMe';
 import { useTaste } from '@/hooks/useTaste';
-import { SAVED_COURSES } from '@/mocks/savedCourses';
 import { useAuthStore } from '@/store/authStore';
 import { toTasteAnswers } from '@/types/taste.mappers';
 
@@ -24,6 +24,7 @@ export default function MyPageScreen() {
   const [notificationOn, setNotificationOn] = useState(true);
   const { data: taste } = useTaste();
   const activities = taste ? toTasteAnswers(taste).activities : [];
+  const { data: saved } = useSavedCourses(1); // 개수(total)만 씀
   const [toastVisible, setToastVisible] = useState(false);
   const hideToast = useCallback(() => setToastVisible(false), []);
 
@@ -91,7 +92,7 @@ export default function MyPageScreen() {
             <MenuRow
               icon={require('@/assets/icons/menu-bookmark.svg')}
               label="저장한 데이트 코스"
-              description={`${SAVED_COURSES.length}개의 코스`}
+              description={saved ? `${saved.total}개의 코스` : '저장한 코스를 모아 볼 수 있어요'}
               onPress={() => router.push('/mypage/saved-courses')}
             />
             <MenuRow
